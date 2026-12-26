@@ -1,0 +1,38 @@
+widget "hit points" {
+  size: 4x2
+  meta { owl: 10; description: "Hit points of your character. Tap the name to change it, like: Liora 32"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state name = "hero" persist
+  state full = 20 persist
+  state hp = 20 persist
+  state editing = false
+  let share = clamp(hp / max(1, full), 0, 1)
+  let mood = hp <= 0 ? red : share < 0.35 ? magenta : accent
+
+  component Step(by) {
+    Button { text: by > 0 ? "+${by}" : by; color: by > 0 ? accent : magenta; weight: 1; onTap: { hp = clamp(hp + by, 0, full); haptic() } }
+  }
+
+  Column {
+    fill: true
+    justify: spaceBetween
+    if editing {
+      Input { text: "${name} ${full}"; placeholder: "name and maximum, like: Liora 32"; focus: true
+        onSubmit: {
+          let w = words(value)
+          let n = num(last(w), null)
+          if len(w) > 1 && n != null && n > 0 { name = join(take(w, len(w) - 1), " "); full = n; hp = n }
+          editing = false
+        } }
+    } else {
+      Row {
+        align: center
+        Text { text: name; weight: 1; maxLines: 1; onTap: editing = true }
+        Text { text: hp <= 0 ? "down" : "${hp}"; style: title; color: mood }
+        Text { text: "/ ${full}"; style: small; color: muted }
+      }
+    }
+    Progress { value: hp; max: full; height: 12; color: mood; track: lighter_background }
+    Row { gap: 6; Step { by: -5 } Step { by: -1 } Step { by: 1 } Step { by: 5 } Button { text: "rest"; weight: 1; onTap: hp = full } }
+  }
+}

@@ -2,6 +2,34 @@
  "format": 1,
  "widgets": [
   {
+   "id": "arch-news",
+   "name": "arch news",
+   "description": "News from archlinux.org, worth a look before pacman -Syu",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/arch-news/widget.owl",
+   "bytes": 1438,
+   "sha256": "98c2b6b8198b8a2b39a3479de7a05c9c749633934bcd4d2f09c11c73a6336fcc",
+   "rights": {
+    "commands": [],
+    "hosts": [
+     "archlinux.org"
+    ],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "url"
+    ]
+   }
+  },
+  {
    "id": "countdown",
    "name": "countdown",
    "description": "Days until a date, tap to change it",
@@ -19,6 +47,187 @@
    "rights": {
     "commands": [],
     "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "dice",
+   "name": "dice",
+   "description": "All dice for pen and paper, d4 to d100, with a modifier. Tap a die to roll",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/dice/widget.owl",
+   "bytes": 2232,
+   "sha256": "dcd5e2626d016cf71252d9945daa98ccb1200a726c41ab66a220353617ad51b8",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "haptic"
+    ]
+   }
+  },
+  {
+   "id": "feed",
+   "name": "feed",
+   "description": "Headlines from any RSS or Atom feed. Tap the name to change the address",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    3.0
+   ],
+   "owl": 10,
+   "path": "widgets/feed/widget.owl",
+   "bytes": 2029,
+   "sha256": "7f800b4ee3f170f71f5296eb4aabc245d39827e824c1ea7d28761160ba1cd61d",
+   "rights": {
+    "commands": [],
+    "hosts": [
+     "(an address built from widget values)"
+    ],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "url"
+    ]
+   }
+  },
+  {
+   "id": "github",
+   "name": "github",
+   "description": "The contribution squares of a GitHub account, no login needed",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/github/widget.owl",
+   "bytes": 2269,
+   "sha256": "a489a88bb3a72294a64ea55e38247df19984997df8f413a2b59dc6c17f00ae81",
+   "rights": {
+    "commands": [],
+    "hosts": [
+     "github.com"
+    ],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "url"
+    ]
+   }
+  },
+  {
+   "id": "habits",
+   "name": "habits",
+   "description": "Small habits, one square per day. Tap today's square, hold a name to delete it",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    3.0
+   ],
+   "owl": 10,
+   "path": "widgets/habits/widget.owl",
+   "bytes": 1625,
+   "sha256": "777519afc34a56dd514d276c628a14f3f277319947095f21dcbdde621dbf4556",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "hit-points",
+   "name": "hit points",
+   "description": "Hit points of your character. Tap the name to change it, like: Liora 32",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/hit-points/widget.owl",
+   "bytes": 1480,
+   "sha256": "bc46c61beb67aaf9d7ebba35fade87bfaef3202b6a38c95dfd6d1cab03366773",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "haptic"
+    ]
+   }
+  },
+  {
+   "id": "initiative",
+   "name": "initiative",
+   "description": "Who's next in the fight? Add with name and roll, like: goblin 14",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    3.0
+   ],
+   "owl": 10,
+   "path": "widgets/initiative/widget.owl",
+   "bytes": 1732,
+   "sha256": "f42537e0e5804fbafa89985b8b780eefc4b9b0e6345004a91dce3b582d366444",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "matrix",
+   "name": "matrix",
+   "description": "Falling characters in the colors of your theme. Tap for other rain",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/matrix/widget.owl",
+   "bytes": 1090,
+   "sha256": "30f8897de41d964c1c6dd235de77040ad113674f2078e8a621b0282d4fa5e47d",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
     "files": [],
     "android": [],
     "actions": []
@@ -42,6 +251,7 @@
    "rights": {
     "commands": [],
     "hosts": [],
+    "pages": [],
     "files": [],
     "android": [],
     "actions": []
@@ -67,6 +277,7 @@
      "grep -E '\\] (installed|removed|upgraded) ' /var/log/pacman.log | tail -n 5"
     ],
     "hosts": [],
+    "pages": [],
     "files": [],
     "android": [],
     "actions": []
@@ -90,11 +301,136 @@
    "rights": {
     "commands": [],
     "hosts": [],
+    "pages": [],
     "files": [],
     "android": [],
     "actions": [
      "notify"
     ]
+   }
+  },
+  {
+   "id": "servers",
+   "name": "servers",
+   "description": "Are your servers up? Checks up to three addresses every five minutes, over https",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/servers/widget.owl",
+   "bytes": 1864,
+   "sha256": "2441909b5b61c02111c8442d7dfb0696fe690955c68ce4210803322742d4a8ad",
+   "rights": {
+    "commands": [],
+    "hosts": [
+     "(an address built from widget values)"
+    ],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "refresh"
+    ]
+   }
+  },
+  {
+   "id": "snake",
+   "name": "snake",
+   "description": "The classic. Swipe to steer, tap to start and pause",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    4.0
+   ],
+   "owl": 10,
+   "path": "widgets/snake/widget.owl",
+   "bytes": 2260,
+   "sha256": "6ced24c405f7f49b89d589f18feb092ad2db0f1bfdd71fc2086081657f9a32a1",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "stars",
+   "name": "stars",
+   "description": "A flight through the stars. Tap to go faster",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/stars/widget.owl",
+   "bytes": 1009,
+   "sha256": "0b0fefdb976e4f26653b7c389e07bd560ff0270796190703ee3ed6a54e40ef9f",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "todo",
+   "name": "todo",
+   "description": "A to-do list. Tap to tick off, hold to delete",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    3.0
+   ],
+   "owl": 10,
+   "path": "widgets/todo/widget.owl",
+   "bytes": 1170,
+   "sha256": "815f50a9fbc1176e8cc97234136c9546956631a320b8902626b8075527a010c8",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "water",
+   "name": "water",
+   "description": "Glasses of water today. Tap for a glass, hold to take one back",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/water/widget.owl",
+   "bytes": 1361,
+   "sha256": "335a5d6e098f2d7952fd6d0c6cd6e6764890f310de2552504366bd8d8ac62f29",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
    }
   }
  ]

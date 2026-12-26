@@ -1,0 +1,27 @@
+widget "stars" {
+  size: 4x2
+  padding: 0
+  meta { owl: 10; description: "A flight through the stars. Tap to go faster"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state fast = false
+
+  Canvas {
+    fill: true
+    onTap: fast = !fast
+    let cx = width / 2
+    let cy = height / 2
+    rect(0, 0, width, height, fill: radial(cx, cy, max(width, height) * 0.7, [alpha(accent, 0.16), alpha(background, 0)]))
+    for i in range(110) {
+      let z = 1 - (time * (fast ? 0.45 : 0.08) + hash(i, 3)) % 1
+      let x = (hash(i, 1) - 0.5) * width * 0.9
+      let y = (hash(i, 2) - 0.5) * height * 0.9
+      let sx = cx + x / (z + 0.05)
+      let sy = cy + y / (z + 0.05)
+      if sx > 0 && sx < width && sy > 0 && sy < height {
+        let c = alpha(i % 7 == 0 ? magenta : i % 5 == 0 ? accent : foreground, 1 - z)
+        if fast { line(sx, sy, cx + x / (z + 0.11), cy + y / (z + 0.11), stroke: c, width: 2 - z, cap: round) }
+        else { circle(sx, sy, 0.5 + (1 - z) * 1.6, fill: c) }
+      }
+    }
+  }
+}

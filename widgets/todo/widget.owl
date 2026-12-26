@@ -1,0 +1,31 @@
+widget "todo" {
+  size: 4x3
+  meta { owl: 10; description: "A to-do list. Tap to tick off, hold to delete"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state items = [] persist
+  let open = len(filter(items, i => !i.done))
+
+  Column {
+    fill: true
+    Row {
+      align: center
+      Text { text: "to do"; color: accent; weight: 1 }
+      Text { text: open == 0 ? "all done ♥︎" : "${open} open"; style: small; color: muted }
+      if open < len(items) { Text { text: "clear"; style: small; color: magenta; padding: 4; onTap: items = filter(items, i => !i.done) } }
+    }
+    Input { placeholder: "add something"; clear: true; onSubmit: { if trim(value) != "" { items = [{name: trim(value), done: false}] + items } } }
+    Column {
+      weight: 1
+      scroll: true
+      for item, i in items {
+        Row {
+          fill: width
+          onTap: items = set(items, i, merge(item, {done: !item.done}))
+          onLongPress: items = remove(items, i)
+          Text { text: item.done ? "[x]" : "[ ]"; color: item.done ? muted : magenta }
+          Text { text: item.name; weight: 1; color: item.done ? muted : foreground }
+        }
+      }
+    }
+  }
+}

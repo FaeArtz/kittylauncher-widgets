@@ -1,0 +1,54 @@
+widget "snake" {
+  size: 4x4
+  padding: 8
+  meta { owl: 10; description: "The classic. Swipe to steer, tap to start and pause"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state body = [[5, 6], [4, 6], [3, 6]]
+  state dir = [1, 0]
+  state want = [1, 0]
+  state food = [9, 6]
+  state on = false
+  state over = false
+  state best = 0 persist
+  let n = 13
+
+  every 250ms {
+    if on {
+      // not straight back into its own neck
+      if want[0] != -dir[0] || want[1] != -dir[1] { dir = want }
+      let head = [(body[0][0] + dir[0] + n) % n, (body[0][1] + dir[1] + n) % n]
+      let eats = head[0] == food[0] && head[1] == food[1]
+      let rest = eats ? body : take(body, len(body) - 1)
+      if any(rest, p => p[0] == head[0] && p[1] == head[1]) {
+        on = false
+        over = true
+        best = max(best, len(body) - 3)
+      } else {
+        body = [head] + rest
+        if eats {
+          let free = filter(range(n * n), i => !any(body, p => p[0] == i % n && p[1] == floor(i / n)))
+          let f = free[random(len(free))]
+          food = [f % n, floor(f / n)]
+        }
+      }
+    }
+  }
+
+  Column {
+    fill: true
+    gap: 4
+    Row { align: center; Text { text: len(body) - 3; style: title; color: magenta; weight: 1 } Text { text: "best ${max(best, len(body) - 3)}"; style: small; color: muted } }
+    Canvas {
+      weight: 1
+      fill: width
+      onTap: { if over { body = [[5, 6], [4, 6], [3, 6]]; dir = [1, 0]; want = [1, 0]; food = [random(n), random(5)]; over = false; on = true } else { on = !on } }
+      onDrag: { if max(abs(dx), abs(dy)) > 1.5 { want = abs(dx) > abs(dy) ? [sign(dx), 0] : [0, sign(dy)]; if !over { on = true } } }
+      let u = min(width, height) / n
+      let left = (width - n * u) / 2
+      rect(left, 0, n * u, n * u, radius: 8, fill: alpha(foreground, 0.04), stroke: border)
+      circle(left + (food[0] + 0.5) * u, (food[1] + 0.5) * u, u * 0.34, fill: magenta)
+      for p, i in body { rect(left + p[0] * u + 1, p[1] * u + 1, u - 2, u - 2, radius: u * 0.3, fill: i == 0 ? foreground : mix(accent, selection, min(0.7, i / 30))) }
+      if !on { text(over ? "ouch! tap to try again" : "tap to play", width / 2, n * u * 0.3, size: 15, align: center, color: over ? magenta : foreground) }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+widget "initiative" {
+  size: 4x3
+  meta { owl: 10; description: "Who's next in the fight? Add with name and roll, like: goblin 14"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state fighters = [] persist
+  state turn = 0 persist
+  state round = 1 persist
+  let order = reverse(sortBy(fighters, f => f.roll))
+
+  Column {
+    fill: true
+    gap: 6
+    Row {
+      align: center
+      Text { text: "round ${round}"; color: accent; weight: 1 }
+      if len(fighters) > 0 {
+        Text { text: "end"; style: small; color: muted; padding: 6; onTap: { fighters = []; turn = 0; round = 1 } }
+        Button { text: "next"; color: magenta; onTap: { if turn + 1 >= len(order) { turn = 0; round = round + 1 } else { turn = turn + 1 } } }
+      }
+    }
+    Input { placeholder: "name and roll, like: goblin 14"; clear: true
+      onSubmit: {
+        let w = words(value)
+        let n = num(last(w), null)
+        if len(w) > 1 && n != null { fighters = fighters + [{name: join(take(w, len(w) - 1), " "), roll: n}] }
+      } }
+    Column {
+      weight: 1
+      scroll: true
+      gap: 2
+      for f, i in order {
+        Row {
+          fill: width
+          padding: [6, 3]
+          radius: 6
+          background: i == turn ? selection : transparent
+          onTap: turn = i
+          onLongPress: { fighters = remove(order, i); if turn > i || turn >= len(order) - 1 { turn = max(0, turn - 1) } }
+          Text { text: pad(f.roll, 2); color: muted }
+          Text { text: f.name; weight: 1; maxLines: 1; color: i == turn ? magenta : foreground }
+          if i == turn { Text { text: "◂"; color: magenta } }
+        }
+      }
+      if len(order) > 0 { Text { text: "hold a name to remove it"; style: label } }
+    }
+  }
+}

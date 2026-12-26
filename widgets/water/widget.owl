@@ -1,0 +1,35 @@
+widget "water" {
+  size: 2x2
+  padding: 6
+  meta { owl: 10; description: "Glasses of water today. Tap for a glass, hold to take one back"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state day = "" persist
+  state count = 0 persist
+  source now = clock every 1m
+  let goal = 8
+  let today = fmtTime(now, "yyyy-MM-dd")
+  let n = day == today ? count : 0
+
+  Column {
+    fill: true
+    align: center
+    onTap: { count = n + 1; day = today }
+    onLongPress: { count = max(0, n - 1); day = today }
+    Canvas {
+      weight: 1
+      fill: width
+      let w = min(width, height) * 0.62
+      let h = height - 4
+      let x = (width - w) / 2
+      let level = min(1, n / goal)
+      let top = 2 + h * (1 - level * 0.92)
+      // the water, with a little wave on top
+      if n > 0 {
+        path([[x + w * 0.12, 2 + h], [x + w * 0.88, 2 + h]] + range(13).map(i => [x + w - i * w / 12, top + sin(time * 2 + i * 0.9) * 2]), closed: true, fill: linear(0, top, 0, h, [accent, magenta]))
+      }
+      path([[x, 2], [x + w * 0.12, 2 + h], [x + w * 0.88, 2 + h], [x + w, 2]], stroke: foreground, width: 2, cap: round)
+      text("${n}", width / 2, height * 0.55, size: h * 0.32, align: center, bold: true, color: foreground)
+    }
+    Text { text: n >= goal ? "well done ♥︎" : "of ${goal} glasses"; style: label; color: n >= goal ? magenta : muted }
+  }
+}

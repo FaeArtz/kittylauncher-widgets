@@ -1,0 +1,49 @@
+widget "github" {
+  size: 4x2
+  meta { owl: 10; description: "The contribution squares of a GitHub account, no login needed"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state user = "" persist
+  state editing = false
+  source page = http(user == "" ? null : "https://github.com/users/${enc(user)}/contributions") every 1h status timeout 20s
+  source now = clock every 10m
+
+  let ok = page != null && page.ok
+  // [day, level], oldest first; the table itself goes by weekday
+  let days = ok ? sortBy(matchAll(page.out, "data-date=\"([0-9-]+)\"[^>]*data-level=\"([0-4])\""), d => d[0]) : []
+  let total = ok ? first(matchAll(page.out, "([0-9,.]+)\\s+contributions?\\s+in the last")) : null
+  let streak = reduce(reverse(filter(days, d => d[0] < fmtTime(now, "yyyy-MM-dd"))), (a, d) => a.on && d[1] != "0" ? {on: true, n: a.n + 1} : {on: false, n: a.n}, {on: true, n: 0}).n
+    + (any(days, d => d[0] == fmtTime(now, "yyyy-MM-dd") && d[1] != "0") ? 1 : 0)
+
+  Column {
+    fill: true
+    if editing || user == "" {
+      Text { text: "github"; color: accent }
+      Input { text: user; placeholder: "account name"; focus: editing; onSubmit: { user = trim(value); editing = false } }
+    } else {
+      Row {
+        align: center
+        Text { text: user; color: accent; weight: 1; maxLines: 1; onTap: editing = true }
+        Text { text: page == null ? "…" : !ok ? (page.code == 404 ? "no such account" : "offline") : "${streak} day streak"; style: small; color: streak > 6 ? magenta : muted }
+      }
+      Canvas {
+        weight: 1
+        fill: width
+        onTap: url("https://github.com/${enc(user)}")
+        let u = height / 7
+        let weeks = floor(width / u)
+        // the last column ends with today
+        let shift = len(days) == 0 ? 0 : (7 - len(days) % 7) % 7
+        let skip = max(0, ceil((len(days) + shift) / 7) - weeks)
+        for d, i in days {
+          let at = i + 0
+          let col = floor(at / 7) - skip
+          if col >= 0 {
+            let l = num(d[1])
+            rect(col * u + 1, (at % 7) * u + 1, u - 2, u - 2, radius: 2, fill: l == 0 ? lighter_background : mix(selection, magenta, l / 4))
+          }
+        }
+      }
+      if total != null { Text { text: "${total[0]} in a year"; style: label } }
+    }
+  }
+}

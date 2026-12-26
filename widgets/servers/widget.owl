@@ -1,0 +1,48 @@
+widget "servers" {
+  size: 2x2
+  meta { owl: 10; description: "Are your servers up? Checks up to three addresses every five minutes, over https"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state list = "" persist
+  state editing = false
+  let hosts = words(replace(list, "https://", ""))
+  source a = http(len(hosts) > 0 ? "https://${hosts[0]}" : null) every 5m status timeout 15s
+  source b = http(len(hosts) > 1 ? "https://${hosts[1]}" : null) every 5m status timeout 15s
+  source c = http(len(hosts) > 2 ? "https://${hosts[2]}" : null) every 5m status timeout 15s
+
+  // any answer counts, even "forbidden": then the server is there. From 500 on it has a problem
+  component Server(name, r) {
+    let up = r != null && (r.code > 0 || contains(r.err, "over 1 MB"))
+    Row {
+      align: center
+      gap: 6
+      Box { size: 9; radius: 5; background: r == null ? muted : !up ? red : r.code >= 500 ? orange : accent }
+      Column {
+        weight: 1
+        gap: 0
+        Text { text: name; style: small; maxLines: 1 }
+        Text { text: r == null ? "checking" : !up ? "no answer" : r.code >= 500 ? "error ${r.code}" : "up"; style: label; color: r != null && !up ? red : muted }
+      }
+    }
+  }
+
+  Column {
+    fill: true
+    gap: 6
+    if editing || len(hosts) == 0 {
+      Text { text: "servers"; color: accent }
+      Input { text: list; placeholder: "example.org …"; focus: editing; onSubmit: { list = trim(value); editing = false; refresh() } }
+      Text { text: "up to three, with spaces"; style: label }
+    } else {
+      Column {
+        fill: true
+        justify: center
+        gap: 6
+        onTap: refresh()
+        onLongPress: editing = true
+        Server { name: hosts[0]; r: a }
+        if len(hosts) > 1 { Server { name: hosts[1]; r: b } }
+        if len(hosts) > 2 { Server { name: hosts[2]; r: c } }
+      }
+    }
+  }
+}

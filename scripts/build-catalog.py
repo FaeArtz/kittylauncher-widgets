@@ -79,7 +79,7 @@ def build():
             "path": f"widgets/{i}/widget.owl",
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
-            "rights": {k: r.get(k, []) for k in ("commands", "hosts", "files", "android", "actions")},
+            "rights": {k: r.get(k, []) for k in ("commands", "hosts", "pages", "files", "android", "actions")},
         })
     return {"format": 1, "widgets": widgets}, problems
 

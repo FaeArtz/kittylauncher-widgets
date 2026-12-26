@@ -1,0 +1,54 @@
+widget "dice" {
+  size: 4x2
+  meta { owl: 10; description: "All dice for pen and paper, d4 to d100, with a modifier. Tap a die to roll"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state amount = 1 persist
+  state bonus = 0 persist
+  state sides = 20 persist
+  state rolls = []
+  state history = []
+  let total = sum(rolls) + bonus
+  let crit = len(rolls) == 1 && sides == 20 && rolls[0] == 20
+  let fumble = len(rolls) == 1 && sides == 20 && rolls[0] == 1
+
+  Column {
+    fill: true
+    gap: 6
+    Row {
+      weight: 1
+      align: center
+      Text { text: len(rolls) == 0 ? "?" : total; style: huge; color: crit ? magenta : fumble ? red : accent }
+      Column {
+        weight: 1
+        gap: 0
+        Text { text: crit ? "natural 20 ♥︎" : fumble ? "natural 1 …" : "${amount}d${sides}${bonus > 0 ? "+${bonus}" : bonus < 0 ? bonus : ""}"; color: crit ? magenta : foreground; maxLines: 1 }
+        Text { text: len(rolls) == 0 ? "tap a die" : join(rolls, " + "); style: small; color: muted; maxLines: 1 }
+        Text { text: join(history, "  "); style: label; maxLines: 1 }
+      }
+      Column {
+        gap: 2
+        Row { gap: 4; align: center; Text { text: "−"; color: magenta; padding: [7, 2]; onTap: amount = max(1, amount - 1) } Text { text: "${amount}×"; style: small } Text { text: "+"; color: magenta; padding: [7, 2]; onTap: amount = min(20, amount + 1) } }
+        Row { gap: 4; align: center; Text { text: "−"; color: magenta; padding: [7, 2]; onTap: bonus = bonus - 1 } Text { text: bonus < 0 ? bonus : "+${bonus}"; style: small } Text { text: "+"; color: magenta; padding: [7, 2]; onTap: bonus = bonus + 1 } }
+      }
+    }
+    Row {
+      gap: 4
+      for d in [4, 6, 8, 10, 12, 20, 100] {
+        Box {
+          weight: 1
+          height: 34
+          radius: 8
+          align: center
+          background: d == sides ? selection : lighter_background
+          onTap: {
+            if len(rolls) > 0 { history = take([total] + history, 8) }
+            sides = d
+            rolls = range(amount).map(i => random(1, d))
+            haptic()
+          }
+          Text { text: d == 100 ? "%" : d; color: d == sides ? magenta : foreground; align: center }
+        }
+      }
+    }
+  }
+}
