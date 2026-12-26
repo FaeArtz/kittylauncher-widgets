@@ -261,7 +261,7 @@
    "id": "matrix",
    "name": "matrix",
    "description": "Falling characters in the colors of your theme. Tap for other rain",
-   "version": "1.0",
+   "version": "1.1",
    "license": "MIT",
    "author": "FaeArtz",
    "size": [
@@ -270,8 +270,8 @@
    ],
    "owl": 10,
    "path": "widgets/matrix/widget.owl",
-   "bytes": 1090,
-   "sha256": "30f8897de41d964c1c6dd235de77040ad113674f2078e8a621b0282d4fa5e47d",
+   "bytes": 1147,
+   "sha256": "ff75d959b35354247c13368adadc07c242d338c21260e5e666b187c35b3db8c7",
    "rights": {
     "commands": [],
     "hosts": [],

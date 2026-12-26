@@ -1,7 +1,8 @@
 widget "matrix" {
   size: 4x2
   padding: 0
-  meta { owl: 10; description: "Falling characters in the colors of your theme. Tap for other rain"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  fps: 15
+  meta { owl: 10; description: "Falling characters in the colors of your theme. Tap for other rain"; version: "1.1"; license: "MIT"; author: "FaeArtz" }
 
   state seed = 1 persist
   let glyphs = split("アイウエオカキクケコサシスセソタチツテト0123456789", "").filter(g => g != "")
@@ -15,13 +16,12 @@ widget "matrix" {
       let speed = 5 + hash(seed, c) * 9
       let long = 6 + floor(hash(seed, c, 1) * 9)
       let head = floor(time * speed + hash(seed, c, 2) * 60) % (rows + long)
-      for k in range(long) {
+      // only the part of the tail that is on the tile
+      for k in range(max(0, head - rows + 1), min(long, head + 1)) {
         let r = head - k
-        if r >= 0 && r < rows {
-          // the first one bright, the tail fades; now and then a character changes
-          let g = glyphs[floor(hash(c, r, floor(time * 1.5 + hash(c, r) * 9)) * len(glyphs))]
-          text(g, c * u + u / 2, r * u + u / 2, size: 11, align: center, color: k == 0 ? foreground : alpha(k < 3 ? magenta : accent, 1 - k / long))
-        }
+        // the first one bright, the tail fades; now and then a character changes
+        let g = glyphs[floor(hash(c, r, floor(time * 1.5 + hash(c, r) * 9)) * len(glyphs))]
+        text(g, c * u + u / 2, r * u + u / 2, size: 11, align: center, color: k == 0 ? foreground : alpha(k < 3 ? magenta : accent, 1 - k / long))
       }
     }
   }
