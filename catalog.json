@@ -27,6 +27,11 @@
     "actions": [
      "url"
     ]
+   },
+   "preview": {
+    "path": "widgets/arch-news/preview.png",
+    "bytes": 27560,
+    "sha256": "b881920f4788b43e509102d0f0e3b809b50ad365df3c2255b5e9f0f961a2caf8"
    }
   },
   {
@@ -51,6 +56,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/countdown/preview.png",
+    "bytes": 4054,
+    "sha256": "d96b933835df6a2a6e794106c71be8fb0b53b62e95c71abcc03bb32914aead11"
    }
   },
   {
@@ -77,6 +87,11 @@
     "actions": [
      "haptic"
     ]
+   },
+   "preview": {
+    "path": "widgets/dice/preview.png",
+    "bytes": 7730,
+    "sha256": "45baf5bed17c5874d27323ab109b7f1f162396af2069b22945ff192b3db1fdc3"
    }
   },
   {
@@ -105,6 +120,11 @@
     "actions": [
      "url"
     ]
+   },
+   "preview": {
+    "path": "widgets/feed/preview.png",
+    "bytes": 29963,
+    "sha256": "c3659b2557750642acd03a820a796e1ca3430d92a784012eb6875210e59e50b7"
    }
   },
   {
@@ -133,6 +153,11 @@
     "actions": [
      "url"
     ]
+   },
+   "preview": {
+    "path": "widgets/github/preview.png",
+    "bytes": 8796,
+    "sha256": "52c34142fd074d07f63686c7b888044e70a8ad5079509eef2b2f08c29f2d7c77"
    }
   },
   {
@@ -157,6 +182,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/habits/preview.png",
+    "bytes": 9581,
+    "sha256": "2a8084d054001d7505e14b90cede194fda9dabfb33a48065c2ff5f7930d2d88c"
    }
   },
   {
@@ -183,6 +213,11 @@
     "actions": [
      "haptic"
     ]
+   },
+   "preview": {
+    "path": "widgets/hit-points/preview.png",
+    "bytes": 6361,
+    "sha256": "940652b48c571b9469a4d3cd7f579059bb969ba5e2c15338159cf2f32a5c3e70"
    }
   },
   {
@@ -207,6 +242,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/initiative/preview.png",
+    "bytes": 13074,
+    "sha256": "f37faae031ff01b01ffb677c18814df7ebb98cbd0dca9af367de7a5f21710b82"
    }
   },
   {
@@ -231,6 +271,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/matrix/preview.png",
+    "bytes": 29756,
+    "sha256": "689cdced1de7a9722084d0c9fe15f1411d889d766a66bc49bc71b38a99d41b4d"
    }
   },
   {
@@ -255,6 +300,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/moon/preview.png",
+    "bytes": 8852,
+    "sha256": "0770fcc1798efc4c821d67a2cc488cc1da64e6164ca126c802325c509dd0502e"
    }
   },
   {
@@ -307,6 +357,11 @@
     "actions": [
      "notify"
     ]
+   },
+   "preview": {
+    "path": "widgets/pomodoro/preview.png",
+    "bytes": 6226,
+    "sha256": "98c5dd57f642bd25e9640027a2afb2e0321cb52c5e3f07bc38e022f6cad9d78f"
    }
   },
   {
@@ -335,6 +390,11 @@
     "actions": [
      "refresh"
     ]
+   },
+   "preview": {
+    "path": "widgets/servers/preview.png",
+    "bytes": 5168,
+    "sha256": "a10a9f69cc0255d5aaeb2ed9523616fadc694589dc9265869ace4e24d39e801a"
    }
   },
   {
@@ -359,6 +419,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/snake/preview.png",
+    "bytes": 7123,
+    "sha256": "3233d2b3330d9f8f5f058eae8668ddbf6922237a297147bfeb936bdd6f3e8261"
    }
   },
   {
@@ -383,6 +448,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/stars/preview.png",
+    "bytes": 72179,
+    "sha256": "43385fef8b25458915e7778893641f9aa20d8736cce4b1e08c9c61c36942ab75"
    }
   },
   {
@@ -407,6 +477,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/todo/preview.png",
+    "bytes": 12440,
+    "sha256": "9dedd0a87d4524ce26a38cddea1ae083346a6e67062a112b900512f02f18ed5a"
    }
   },
   {
@@ -431,6 +506,11 @@
     "files": [],
     "android": [],
     "actions": []
+   },
+   "preview": {
+    "path": "widgets/water/preview.png",
+    "bytes": 7458,
+    "sha256": "53182a5a793ede07a0bcd7dda557eed1744c78f8709ae9ccaab75d92e189c030"
    }
   }
  ]

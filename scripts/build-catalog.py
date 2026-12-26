@@ -22,6 +22,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 MAX_BYTES = 256 * 1024
+MAX_PREVIEW = 512 * 1024
+PNG = b"\x89PNG\r\n\x1a\n"
 
 
 def owl_check_cmd():
@@ -67,7 +69,7 @@ def build():
             if not r.get(k):
                 problems.append(f"{i}: meta {{ {k}: … }} is missing")
         data = open(path, "rb").read()
-        widgets.append({
+        entry = {
             "id": i,
             "name": r["name"],
             "description": r.get("description", ""),
@@ -80,7 +82,15 @@ def build():
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
             "rights": {k: r.get(k, []) for k in ("commands", "hosts", "pages", "files", "android", "actions")},
-        })
+        }
+        picture = os.path.join(wdir, i, "preview.png")
+        if os.path.isfile(picture):
+            png = open(picture, "rb").read()
+            if not png.startswith(PNG) or len(png) > MAX_PREVIEW:
+                problems.append(f"{i}: preview.png has to be a PNG of {MAX_PREVIEW // 1024} KB at most")
+            else:
+                entry["preview"] = {"path": f"widgets/{i}/preview.png", "bytes": len(png), "sha256": hashlib.sha256(png).hexdigest()}
+        widgets.append(entry)
     return {"format": 1, "widgets": widgets}, problems
 
 
