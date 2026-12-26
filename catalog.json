@@ -422,8 +422,8 @@
    ],
    "owl": 10,
    "path": "widgets/water/widget.owl",
-   "bytes": 1361,
-   "sha256": "335a5d6e098f2d7952fd6d0c6cd6e6764890f310de2552504366bd8d8ac62f29",
+   "bytes": 1392,
+   "sha256": "4a49ee41f4192861196910a370702de376c3302a5b58c05fdb1ccbbca267c154",
    "rights": {
     "commands": [],
     "hosts": [],
