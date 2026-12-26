@@ -1,27 +1,58 @@
 widget "matrix" {
   size: 4x2
   padding: 0
-  fps: 15
-  meta { owl: 10; description: "Falling characters in the colors of your theme. Tap for other rain"; version: "1.1"; license: "MIT"; author: "FaeArtz" }
+  // slow rain needs fewer pictures
+  fps: pace < 3 ? 10 : 15
+  meta { owl: 10; description: "Falling characters in the colors of your theme. Tap to set the speed or get other rain"; version: "1.2"; license: "MIT"; author: "FaeArtz" }
 
   state seed = 1 persist
+  state pace = 2 persist
+  state open = false
   let glyphs = split("アイウエオカキクケコサシスセソタチツテト0123456789", "").filter(g => g != "")
+  // how fast it falls at speed 1 to 5; 4 is the speed of the first versions
+  let fall = [0.25, 0.45, 0.7, 1, 1.5][pace - 1]
 
-  Canvas {
+  Box {
     fill: true
-    onTap: seed = seed + 1
-    let u = 13
-    let rows = ceil(height / u)
-    for c in range(ceil(width / u)) {
-      let speed = 5 + hash(seed, c) * 9
-      let long = 6 + floor(hash(seed, c, 1) * 9)
-      let head = floor(time * speed + hash(seed, c, 2) * 60) % (rows + long)
-      // only the part of the tail that is on the tile
-      for k in range(max(0, head - rows + 1), min(long, head + 1)) {
-        let r = head - k
-        // the first one bright, the tail fades; now and then a character changes
-        let g = glyphs[floor(hash(c, r, floor(time * 1.5 + hash(c, r) * 9)) * len(glyphs))]
-        text(g, c * u + u / 2, r * u + u / 2, size: 11, align: center, color: k == 0 ? foreground : alpha(k < 3 ? magenta : accent, 1 - k / long))
+    align: bottom
+    Canvas {
+      fill: true
+      onTap: open = !open
+      let u = 13
+      let rows = ceil(height / u)
+      for c in range(ceil(width / u)) {
+        let speed = (5 + hash(seed, c) * 9) * fall
+        let long = 6 + floor(hash(seed, c, 1) * 9)
+        let head = floor(time * speed + hash(seed, c, 2) * 60) % (rows + long)
+        // only the part of the tail that is on the tile
+        for k in range(max(0, head - rows + 1), min(long, head + 1)) {
+          let r = head - k
+          // the first one bright, the tail fades; now and then a character changes
+          let g = glyphs[floor(hash(c, r, floor(time * 1.5 * fall + hash(c, r) * 9)) * len(glyphs))]
+          text(g, c * u + u / 2, r * u + u / 2, size: 11, align: center, color: k == 0 ? foreground : alpha(k < 3 ? magenta : accent, 1 - k / long))
+        }
+      }
+    }
+    if open {
+      Column {
+        fill: width
+        align: center
+        gap: 6
+        padding: 8
+        background: alpha(background, 0.9)
+        Row {
+          align: center
+          gap: 8
+          Button { text: "-"; onTap: pace = max(1, pace - 1) }
+          Text { text: "speed ${pace}"; style: small; color: foreground }
+          Button { text: "+"; onTap: pace = min(5, pace + 1) }
+        }
+        Row {
+          align: center
+          gap: 8
+          Button { text: "new rain"; color: magenta; onTap: seed = seed + 1 }
+          Button { text: "ok"; onTap: open = false }
+        }
       }
     }
   }
