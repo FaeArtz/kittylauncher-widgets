@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 MAX_BYTES = 256 * 1024
 MAX_PREVIEW = 512 * 1024
+CATEGORY = re.compile(r"^[a-z][a-z &-]{0,19}$")
 PNG = b"\x89PNG\r\n\x1a\n"
 
 
@@ -90,6 +91,13 @@ def build():
                 problems.append(f"{i}: preview.png has to be a PNG of {MAX_PREVIEW // 1024} KB at most")
             else:
                 entry["preview"] = {"path": f"widgets/{i}/preview.png", "bytes": len(png), "sha256": hashlib.sha256(png).hexdigest()}
+        shelf = os.path.join(wdir, i, "category")
+        if os.path.isfile(shelf):
+            category = open(shelf, encoding="utf-8").read().strip()
+            if CATEGORY.match(category):
+                entry["category"] = category
+            else:
+                problems.append(f"{i}: category may only use a-z, spaces, & and -, 20 characters at most")
         widgets.append(entry)
     return {"format": 1, "widgets": widgets}, problems
 

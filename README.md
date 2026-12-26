@@ -8,6 +8,8 @@ the widget language from Omalauncher.
 ```
 widgets/<id>/widget.owl   one widget per folder, id made of a-z, 0-9 and -
 widgets/<id>/preview.png  a picture of the tile for the store list, optional, 512 KB at most
+widgets/<id>/category     one line for the filter in the store, optional: daily, time, music & art, linux, games
+                          or pen & paper
 catalog.json              generated, don't edit it by hand
 scripts/build-catalog.py  checks all widgets and writes catalog.json
 ```
