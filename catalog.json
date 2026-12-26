@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "widgets": [
+  {
+   "id": "countdown",
+   "name": "countdown",
+   "description": "Tage bis zu einem Datum; antippen zum Ändern",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    2.0,
+    1.0
+   ],
+   "owl": 10,
+   "path": "widgets/countdown/widget.owl",
+   "bytes": 1076,
+   "sha256": "b5d50971b7553165170e8dcc7250bcff6be4fb9babe75f628e0e0672b1ce3ea6",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "mond",
+   "name": "mond",
+   "description": "Mondphase heute, mit Tagen bis Vollmond",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/mond/widget.owl",
+   "bytes": 1187,
+   "sha256": "40a87600c1a03d5f4608ca643532b96efdc12878b1a37e7154772f9e4a19c1c3",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "pacman-log",
+   "name": "pacman-log",
+   "description": "Was pacman im Arch zuletzt installiert, entfernt oder aktualisiert hat",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/pacman-log/widget.owl",
+   "bytes": 1064,
+   "sha256": "1f66373fbd4312069b93f1526f5f15bb211af491c581dfff5b0470f7c6bc1e10",
+   "rights": {
+    "commands": [
+     "grep -E '\\] (installed|removed|upgraded) ' /var/log/pacman.log | tail -n 5"
+    ],
+    "hosts": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   }
+  },
+  {
+   "id": "pomodoro",
+   "name": "pomodoro",
+   "description": "25 Minuten Fokus, 5 Pause; antippen startet und pausiert, lange drücken setzt zurück",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    2.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/pomodoro/widget.owl",
+   "bytes": 1370,
+   "sha256": "d81fc8de250a956c56747a42309ed9e2b66bfaba11fdd165fed674d2c64e7994",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "files": [],
+    "android": [],
+    "actions": [
+     "notify"
+    ]
+   }
+  }
+ ]
+}

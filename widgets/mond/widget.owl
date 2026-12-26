@@ -1,0 +1,35 @@
+widget "mond" {
+  size: 2x2
+  padding: 6
+  meta { owl: 10; description: "Mondphase heute, mit Tagen bis Vollmond"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  source now = clock every 10m
+  // Neumond am 6.1.2000 18:14 UTC, synodischer Monat in Tagen
+  let month = 29.530588853
+  let age = ((now - 947182440) / 86400) % month
+  let p = age / month
+  let toFull = age < month / 2 ? month / 2 - age : month * 1.5 - age
+
+  Column {
+    fill: true
+    align: center
+    gap: 4
+    Canvas {
+      weight: 1
+      fill: true
+      let cx = width / 2
+      let cy = height / 2
+      let r = min(width, height) / 2 - 2
+      let k = cos(2 * pi * p)
+      circle(cx, cy, r, fill: surface)
+      // Zeile für Zeile der beleuchtete Teil: zunehmend rechts, abnehmend links
+      for i in range(ceil(r)) {
+        let y = cy - r + i * 2 + 1
+        let w = sqrt(max(0, r * r - (y - cy) * (y - cy)))
+        line(p < 0.5 ? cx + k * w : cx - w, y, p < 0.5 ? cx + w : cx - k * w, y, stroke: foreground, width: 2.2)
+      }
+      circle(cx, cy, r, stroke: border, width: 1)
+    }
+    Text { text: toFull < 1 ? "vollmond" : "vollmond in ${round(toFull)} t"; style: small; color: muted }
+  }
+}

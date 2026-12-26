@@ -1,0 +1,26 @@
+widget "pacman-log" {
+  size: 4x2
+  meta { owl: 10; description: "Was pacman im Arch zuletzt installiert, entfernt oder aktualisiert hat"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  source log = cmd("grep -E '\\] (installed|removed|upgraded) ' /var/log/pacman.log | tail -n 5") every 5m
+
+  let entries = log == null ? [] : reverse(lines(trim(log)))
+
+  Column {
+    gap: 3
+    Text { text: "pacman"; style: label; color: accent }
+    if len(entries) == 0 {
+      Text { text: log == null ? "…" : "noch nichts"; style: small; color: muted }
+    }
+    for e in entries {
+      // [2026-12-26T01:20:11+0100] [ALPM] upgraded foot (1.20-1 -> 1.21-1)
+      let w = words(sub(e, indexOf(e, "] [ALPM] ") + 9))
+      Row {
+        gap: 6
+        Text { text: first(w); style: small; color: first(w) == "removed" ? magenta : first(w) == "installed" ? accent : muted; width: 70 }
+        Text { text: get(w, 1) ?? ""; style: small; color: foreground; maxLines: 1; weight: 1 }
+        Text { text: sub(e, 12, 17); style: small; color: muted }
+      }
+    }
+  }
+}

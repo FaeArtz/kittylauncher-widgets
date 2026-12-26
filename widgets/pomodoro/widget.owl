@@ -1,0 +1,35 @@
+widget "pomodoro" {
+  size: 2x2
+  meta { owl: 10; description: "25 Minuten Fokus, 5 Pause; antippen startet und pausiert, lange drücken setzt zurück"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+
+  state phase = "fokus" persist
+  state endsAt = 0 persist
+  state left = 1500 persist
+  state rounds = 0 persist
+  source now = clock every 1s
+
+  let running = endsAt > 0
+  let rest = running ? max(0, endsAt - now) : left
+  let total = phase == "fokus" ? 1500 : 300
+
+  // Phase vorbei, auch wenn die Seite gerade nicht sichtbar ist: nächste vorbereiten, nicht von selbst starten
+  at endsAt {
+    rounds = phase == "fokus" ? rounds + 1 : rounds
+    left = phase == "fokus" ? 300 : 1500
+    phase = phase == "fokus" ? "pause" : "fokus"
+    endsAt = 0
+    notify("pomodoro", phase == "fokus" ? "pause vorbei" : "fokus geschafft, ${rounds}×")
+  }
+
+  Column {
+    fill: true
+    align: center
+    gap: 4
+    onTap: { if running { left = rest; endsAt = 0 } else { endsAt = now + left } }
+    onLongPress: { endsAt = 0; phase = "fokus"; left = 1500 }
+    Ring { value: 1 - rest / total; size: 84; width: 6; color: phase == "fokus" ? magenta : accent
+      Text { text: "${pad(floor(rest / 60), 2, "0")}:${pad(rest % 60, 2, "0")}"; style: body; color: foreground }
+    }
+    Text { text: running ? phase : "${phase} · ${rounds}×"; style: small; color: muted }
+  }
+}
