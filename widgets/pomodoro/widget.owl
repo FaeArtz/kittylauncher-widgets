@@ -1,8 +1,8 @@
 widget "pomodoro" {
   size: 2x2
-  meta { owl: 10; description: "25 Minuten Fokus, 5 Pause; antippen startet und pausiert, lange drücken setzt zurück"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  meta { owl: 10; description: "25 minutes focus, 5 break. Tap to start and pause, long press to reset"; version: "1.1"; license: "MIT"; author: "FaeArtz" }
 
-  state phase = "fokus" persist
+  state phase = "focus" persist
   state endsAt = 0 persist
   state left = 1500 persist
   state rounds = 0 persist
@@ -10,15 +10,15 @@ widget "pomodoro" {
 
   let running = endsAt > 0
   let rest = running ? max(0, endsAt - now) : left
-  let total = phase == "fokus" ? 1500 : 300
+  let total = phase == "focus" ? 1500 : 300
 
-  // Phase vorbei, auch wenn die Seite gerade nicht sichtbar ist: nächste vorbereiten, nicht von selbst starten
+  // Phase over, even if the page is not visible: prepare the next one, but don't start it
   at endsAt {
-    rounds = phase == "fokus" ? rounds + 1 : rounds
-    left = phase == "fokus" ? 300 : 1500
-    phase = phase == "fokus" ? "pause" : "fokus"
+    rounds = phase == "focus" ? rounds + 1 : rounds
+    left = phase == "focus" ? 300 : 1500
+    phase = phase == "focus" ? "break" : "focus"
     endsAt = 0
-    notify("pomodoro", phase == "fokus" ? "pause vorbei" : "fokus geschafft, ${rounds}×")
+    notify("pomodoro", phase == "focus" ? "break is over" : "focus done, ${rounds}×")
   }
 
   Column {
@@ -27,10 +27,10 @@ widget "pomodoro" {
     justify: center
     gap: 4
     onTap: { if running { left = rest; endsAt = 0 } else { endsAt = now + left } }
-    onLongPress: { endsAt = 0; phase = "fokus"; left = 1500 }
+    onLongPress: { endsAt = 0; phase = "focus"; left = 1500 }
     Box {
       align: center
-      Ring { value: 1 - rest / total; size: 84; thickness: 6; track: lighter_background; color: phase == "fokus" ? magenta : accent }
+      Ring { value: 1 - rest / total; size: 84; thickness: 6; track: lighter_background; color: phase == "focus" ? magenta : accent }
       Text { text: "${pad(floor(rest / 60), 2, "0")}:${pad(floor(rest % 60), 2, "0")}"; style: title; color: foreground }
     }
     Text { text: running ? phase : "${phase} · ${rounds}×"; style: small; color: muted }

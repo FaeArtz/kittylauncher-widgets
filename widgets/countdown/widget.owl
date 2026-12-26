@@ -1,8 +1,8 @@
 widget "countdown" {
   size: 2x1
-  meta { owl: 10; description: "Tage bis zu einem Datum; antippen zum Ändern"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  meta { owl: 10; description: "Days until a date, tap to change it"; version: "1.1"; license: "MIT"; author: "FaeArtz" }
 
-  state title = "silvester" persist
+  state title = "new year's eve" persist
   state day = "2026-12-31" persist
   state editing = false
   source now = clock every 30m
@@ -15,13 +15,13 @@ widget "countdown" {
     justify: center
     padding: 8
     if editing {
-      Input { text: "${title} ${day}"; placeholder: "name JJJJ-MM-TT"; focus: true
+      Input { text: "${title} ${day}"; placeholder: "name YYYY-MM-DD"; focus: true
         onSubmit: { title = trim(join(reverse(sub(reverse(words(value)), 1)), " ")); day = last(words(value)); editing = false } }
     } else {
       Column {
         onTap: editing = true
         Text { text: title; style: label; color: accent; maxLines: 1 }
-        Text { text: days == null ? "datum?" : days > 1 ? "noch ${days} tage" : days == 1 ? "morgen" : days == 0 ? "heute" : "vor ${-days} tagen"; style: body; color: days != null && days <= 7 && days >= 0 ? magenta : foreground }
+        Text { text: days == null ? "date?" : days > 1 ? "${days} days left" : days == 1 ? "tomorrow" : days == 0 ? "today" : days == -1 ? "yesterday" : "${-days} days ago"; style: body; color: days != null && days <= 7 && days >= 0 ? magenta : foreground }
       }
     }
   }

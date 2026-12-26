@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Baut catalog.json aus widgets/<id>/widget.owl.
+"""Builds catalog.json from widgets/<id>/widget.owl.
 
-Jedes Widget wird mit owl-check aus kittylauncher geprüft (laden, rendern, Canvases zeichnen), so wie die App
-es lädt. Rechte und Größe kommen aus dem Quelltext selbst, nicht aus Angaben der Autor*innen; die App rechnet
-sie nach dem Download noch einmal nach und prüft die SHA-256-Summe.
+Every widget is checked with owl-check from kittylauncher (load, render, draw canvases), the same way the app
+loads it. Permissions and size come from the source itself, not from what the author claims. The app works them
+out again after the download and checks the SHA-256 sum.
 
-    scripts/build-catalog.py            # catalog.json neu schreiben
-    scripts/build-catalog.py --check    # nur prüfen, ob catalog.json aktuell ist (Exit 1 sonst)
+    scripts/build-catalog.py            # write catalog.json
+    scripts/build-catalog.py --check    # only check that catalog.json is up to date (exit 1 if not)
 
-owl-check: Umgebungsvariable OWL_CHECK (Befehl), sonst `cargo run` im kittylauncher-Checkout daneben
-(KITTYLAUNCHER, Standard ../kittylauncher).
+owl-check: environment variable OWL_CHECK (a command), otherwise `cargo run` in the kittylauncher checkout next to
+this one (KITTYLAUNCHER, default ../kittylauncher).
 """
 import hashlib
 import json
@@ -39,33 +39,33 @@ def build():
     for i in ids:
         path = os.path.join(wdir, i, "widget.owl")
         if not ID.match(i):
-            problems.append(f"{i}: Ordnername nur a-z, 0-9 und -, höchstens 40 Zeichen")
+            problems.append(f"{i}: folder name may only use a-z, 0-9 and -, 40 characters at most")
         elif not os.path.isfile(path):
-            problems.append(f"{i}: widget.owl fehlt")
+            problems.append(f"{i}: widget.owl is missing")
         elif os.path.getsize(path) > MAX_BYTES:
-            problems.append(f"{i}: größer als {MAX_BYTES // 1024} KB")
+            problems.append(f"{i}: bigger than {MAX_BYTES // 1024} KB")
         else:
             files.append((i, path))
     if not files:
-        return None, problems or ["keine Widgets gefunden"]
+        return None, problems or ["no widgets found"]
     out = subprocess.run(owl_check_cmd() + [p for _, p in files], capture_output=True, text=True)
     checked = {}
     for line in out.stdout.splitlines():
         r = json.loads(line)
         checked[os.path.abspath(r["file"])] = r
     if len(checked) != len(files):
-        problems.append("owl-check lief nicht durch:\n" + out.stderr[-2000:])
+        problems.append("owl-check did not finish:\n" + out.stderr[-2000:])
         return None, problems
     widgets = []
     for i, path in files:
         r = checked[os.path.abspath(path)]
         if "error" in r:
-            where = f" (Zeile {r['line']}, Spalte {r['col']})" if "line" in r else ""
+            where = f" (line {r['line']}, column {r['col']})" if "line" in r else ""
             problems.append(f"{i}: {r['error']}{where}")
             continue
         for k in ("description", "version", "license"):
             if not r.get(k):
-                problems.append(f"{i}: meta {{ {k}: … }} fehlt")
+                problems.append(f"{i}: meta {{ {k}: … }} is missing")
         data = open(path, "rb").read()
         widgets.append({
             "id": i,
@@ -100,12 +100,12 @@ def main():
     if "--check" in sys.argv:
         old = open(target, encoding="utf-8").read() if os.path.isfile(target) else ""
         if old != text:
-            print("✗ catalog.json ist nicht aktuell: scripts/build-catalog.py ausführen", file=sys.stderr)
+            print("✗ catalog.json is outdated: run scripts/build-catalog.py", file=sys.stderr)
             sys.exit(1)
-        print(f"✓ {len(catalog['widgets'])} Widgets, catalog.json aktuell")
+        print(f"✓ {len(catalog['widgets'])} widgets, catalog.json is up to date")
         return
     open(target, "w", encoding="utf-8").write(text)
-    print(f"✓ {len(catalog['widgets'])} Widgets → catalog.json")
+    print(f"✓ {len(catalog['widgets'])} widgets → catalog.json")
 
 
 if __name__ == "__main__":

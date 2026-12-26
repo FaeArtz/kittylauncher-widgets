@@ -1,34 +1,34 @@
 # kittylauncher-widgets
 
-Widget-Store für [kittylauncher](https://github.com/FaeArtz/kittylauncher). Die Widgets sind in OWL geschrieben,
-der Widget-Sprache von Omalauncher, und laufen in beiden.
+The widget store for [kittylauncher](https://github.com/FaeArtz/kittylauncher). The widgets are written in OWL,
+the widget language from Omalauncher.
 
-## Aufbau
+## Layout
 
 ```
-widgets/<id>/widget.owl   ein Widget pro Ordner, id aus a-z, 0-9 und -
-catalog.json              wird gebaut, nicht von Hand ändern
-scripts/build-catalog.py  prüft alle Widgets und schreibt catalog.json
+widgets/<id>/widget.owl   one widget per folder, id made of a-z, 0-9 and -
+catalog.json              generated, don't edit it by hand
+scripts/build-catalog.py  checks all widgets and writes catalog.json
 ```
 
-Die App lädt `catalog.json` und von dort die einzelnen Dateien. Jede Datei wird gegen ihre SHA-256-Summe aus dem
-Katalog geprüft. Bevor ein Widget dazukommt, zeigt die App, was es darf: Befehle im Arch, Verbindungen (mit Host),
-Dateien, Android-Daten, Aktionen. Die Rechte rechnet sie selbst aus dem Quelltext aus, der Katalog dient nur der
-Anzeige vorher. Später lassen sie sich pro Widget wieder entziehen.
+The app loads `catalog.json` and then the single files, and checks each file against its SHA-256 sum from the catalog.
+Before you add a widget, the app shows what it may do: commands in Arch, connections (with host), files, phone data,
+actions. It works that out from the source itself, the catalog is only for the preview. You can take permissions away
+from each widget later.
 
-## Ein Widget einreichen
+## Send in a widget
 
-1. Ordner `widgets/<id>/` mit `widget.owl` anlegen. Ins `meta` gehören `owl`, `description`, `version`,
-   `license` und `author`.
-2. `scripts/build-catalog.py` ausführen. Das prüft das Widget so, wie die App es lädt (laden, rendern, jeden
-   Canvas zeichnen), und schreibt `catalog.json`. Braucht einen kittylauncher-Checkout daneben
-   (`../kittylauncher`, sonst `KITTYLAUNCHER=<pfad>`).
-3. Pull Request mit beidem.
+1. Make a folder `widgets/<id>/` with a `widget.owl`. The `meta` needs `owl`, `description`, `version`, `license`
+   and `author`.
+2. Run `scripts/build-catalog.py`. It checks the widget the way the app loads it (load, render, draw every canvas) and
+   writes `catalog.json`. It needs a kittylauncher checkout next to this one (`../kittylauncher`, or
+   `KITTYLAUNCHER=<path>`).
+3. Open a pull request with both.
 
-Was nicht reinkommt: Widgets, die Daten ungefragt irgendwohin schicken, Befehle, die etwas verändern, ohne dass man
-es antippt, und alles, was nur mit Tracking oder Werbung funktioniert. Bei neuer Version die `version` im `meta`
-erhöhen. Kommen dabei Rechte dazu, fragt die App beim Update noch einmal.
+What doesn't get in: widgets that send data somewhere without asking, commands that change something without a tap,
+and anything that only works with tracking or ads. Raise the `version` in `meta` for updates. If an update needs new
+permissions, the app asks again.
 
-## Lizenz
+## License
 
-Jedes Widget nennt seine Lizenz im `meta`. Die Widgets von FaeArtz stehen unter MIT.
+Every widget names its license in `meta`. The widgets by FaeArtz are MIT.

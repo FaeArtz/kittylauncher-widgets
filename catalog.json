@@ -4,8 +4,8 @@
   {
    "id": "countdown",
    "name": "countdown",
-   "description": "Tage bis zu einem Datum; antippen zum Ändern",
-   "version": "1.0",
+   "description": "Days until a date, tap to change it",
+   "version": "1.1",
    "license": "MIT",
    "author": "FaeArtz",
    "size": [
@@ -14,8 +14,8 @@
    ],
    "owl": 10,
    "path": "widgets/countdown/widget.owl",
-   "bytes": 1076,
-   "sha256": "b5d50971b7553165170e8dcc7250bcff6be4fb9babe75f628e0e0672b1ce3ea6",
+   "bytes": 1098,
+   "sha256": "015fc3b526c0cbfccc24b99541da4de1a75339c42973e955f694512a4d80b056",
    "rights": {
     "commands": [],
     "hosts": [],
@@ -25,10 +25,10 @@
    }
   },
   {
-   "id": "mond",
-   "name": "mond",
-   "description": "Mondphase heute, mit Tagen bis Vollmond",
-   "version": "1.0",
+   "id": "moon",
+   "name": "moon",
+   "description": "Moon phase today, with days until full moon",
+   "version": "1.1",
    "license": "MIT",
    "author": "FaeArtz",
    "size": [
@@ -36,9 +36,9 @@
     2.0
    ],
    "owl": 10,
-   "path": "widgets/mond/widget.owl",
-   "bytes": 1187,
-   "sha256": "2b28df3e89097137a7fcdd9ba6cd5ee7e650615e3638ca9de6ae90fb3b47ab84",
+   "path": "widgets/moon/widget.owl",
+   "bytes": 1183,
+   "sha256": "6b76d4570696bde9eef881b3df4206fa24c9289fc2464b03162d833bc61b8c44",
    "rights": {
     "commands": [],
     "hosts": [],
@@ -50,8 +50,8 @@
   {
    "id": "pacman-log",
    "name": "pacman-log",
-   "description": "Was pacman im Arch zuletzt installiert, entfernt oder aktualisiert hat",
-   "version": "1.0",
+   "description": "What pacman installed, removed or upgraded last in Arch",
+   "version": "1.1",
    "license": "MIT",
    "author": "FaeArtz",
    "size": [
@@ -60,8 +60,8 @@
    ],
    "owl": 10,
    "path": "widgets/pacman-log/widget.owl",
-   "bytes": 1064,
-   "sha256": "1f66373fbd4312069b93f1526f5f15bb211af491c581dfff5b0470f7c6bc1e10",
+   "bytes": 1049,
+   "sha256": "9fcc032963bcd64a58b4b0f43a6af108038003a39447d44a3698162c46376b02",
    "rights": {
     "commands": [
      "grep -E '\\] (installed|removed|upgraded) ' /var/log/pacman.log | tail -n 5"
@@ -75,8 +75,8 @@
   {
    "id": "pomodoro",
    "name": "pomodoro",
-   "description": "25 Minuten Fokus, 5 Pause; antippen startet und pausiert, lange drücken setzt zurück",
-   "version": "1.0",
+   "description": "25 minutes focus, 5 break. Tap to start and pause, long press to reset",
+   "version": "1.1",
    "license": "MIT",
    "author": "FaeArtz",
    "size": [
@@ -85,8 +85,8 @@
    ],
    "owl": 10,
    "path": "widgets/pomodoro/widget.owl",
-   "bytes": 1463,
-   "sha256": "0752ca200b0b31ab5e0beef2625a368433cac5bf253e428178cf45c3e744bcd6",
+   "bytes": 1421,
+   "sha256": "89bda29b90215aec8c6ac7770b3a76df127dcc4c66a783330dd00a0b087f6016",
    "rights": {
     "commands": [],
     "hosts": [],
