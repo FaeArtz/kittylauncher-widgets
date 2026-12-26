@@ -26,7 +26,7 @@ widget "mond" {
       for i in range(ceil(r)) {
         let y = cy - r + i * 2 + 1
         let w = sqrt(max(0, r * r - (y - cy) * (y - cy)))
-        line(p < 0.5 ? cx + k * w : cx - w, y, p < 0.5 ? cx + w : cx - k * w, y, stroke: foreground, width: 2.2)
+        line(p < 0.5 ? cx + k * w : cx - w, y, p < 0.5 ? cx + w : cx - k * w, y, stroke: foreground, width: 2.6)
       }
       circle(cx, cy, r, stroke: border, width: 1)
     }

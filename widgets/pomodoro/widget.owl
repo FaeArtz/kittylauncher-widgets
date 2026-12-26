@@ -24,11 +24,14 @@ widget "pomodoro" {
   Column {
     fill: true
     align: center
+    justify: center
     gap: 4
     onTap: { if running { left = rest; endsAt = 0 } else { endsAt = now + left } }
     onLongPress: { endsAt = 0; phase = "fokus"; left = 1500 }
-    Ring { value: 1 - rest / total; size: 84; width: 6; color: phase == "fokus" ? magenta : accent
-      Text { text: "${pad(floor(rest / 60), 2, "0")}:${pad(rest % 60, 2, "0")}"; style: body; color: foreground }
+    Box {
+      align: center
+      Ring { value: 1 - rest / total; size: 84; thickness: 6; track: lighter_background; color: phase == "fokus" ? magenta : accent }
+      Text { text: "${pad(floor(rest / 60), 2, "0")}:${pad(floor(rest % 60), 2, "0")}"; style: title; color: foreground }
     }
     Text { text: running ? phase : "${phase} · ${rounds}×"; style: small; color: muted }
   }

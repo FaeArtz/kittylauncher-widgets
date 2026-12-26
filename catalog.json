@@ -38,7 +38,7 @@
    "owl": 10,
    "path": "widgets/mond/widget.owl",
    "bytes": 1187,
-   "sha256": "40a87600c1a03d5f4608ca643532b96efdc12878b1a37e7154772f9e4a19c1c3",
+   "sha256": "2b28df3e89097137a7fcdd9ba6cd5ee7e650615e3638ca9de6ae90fb3b47ab84",
    "rights": {
     "commands": [],
     "hosts": [],
@@ -85,8 +85,8 @@
    ],
    "owl": 10,
    "path": "widgets/pomodoro/widget.owl",
-   "bytes": 1370,
-   "sha256": "d81fc8de250a956c56747a42309ed9e2b66bfaba11fdd165fed674d2c64e7994",
+   "bytes": 1463,
+   "sha256": "0752ca200b0b31ab5e0beef2625a368433cac5bf253e428178cf45c3e744bcd6",
    "rights": {
     "commands": [],
     "hosts": [],
