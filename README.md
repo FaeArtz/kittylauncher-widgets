@@ -31,4 +31,4 @@ permissions, the app asks again.
 
 ## License
 
-Every widget names its license in `meta`. The widgets by FaeArtz are MIT.
+Every widget names its license in `meta`. The widgets by FaeArtz and the scripts are MIT, see [LICENSE](LICENSE).
