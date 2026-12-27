@@ -1,0 +1,155 @@
+widget "koi" {
+  size: 4x2
+  padding: 0
+  meta { owl: 10; description: "Koi in a pond at night. Tap the water to feed them"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  state spot = [0.5, 0.5]
+  state fed = -100
+  Box {
+    fill: true
+    Shader {
+      fill: true
+      uniforms: { ink: background, deep: blue, water: cyan, leaf: purple, rose: magenta, white: bright_foreground, gold: bright_yellow, spot: spot, fed: fed }
+      code: """
+uniform float4 ink; uniform float4 deep; uniform float4 water; uniform float4 leaf; uniform float4 rose; uniform float4 white; uniform float4 gold;
+uniform float2 spot; uniform float fed;
+float bayer(float2 a) { a = floor(a); float2 b = floor(a * 0.5); return fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.25 * fract(b.x * 0.5 + b.y * b.y * 0.75); }
+float rnd(float n) { return fract(sin(n * 91.7) * 4375.85); }
+float net(float2 a, float t) { return sin(a.x + 1.7 * sin(a.y * 0.8 + t)) + sin(a.y * 1.1 + 1.5 * sin(a.x * 0.7 - t * 0.8)); }
+float2 way(float i, float t, float2 S) {
+  float s = 0.13 + 0.05 * rnd(i + 3.0);
+  float a = t * s * (rnd(i + 9.0) > 0.5 ? 1.0 : -1.0) + i * 2.2;
+  float2 q = S * 0.5 + float2(cos(a) * S.x * (0.20 + 0.055 * i) + sin(a * 2.3 + i) * 9.0, sin(a) * S.y * (0.36 - 0.045 * i) + cos(a * 1.7 + i * 2.0) * 6.0);
+  float age = t - fed;
+  float e = smoothstep(0.2, 3.0, age) * (1.0 - smoothstep(6.0, 10.0, age));
+  float ring = i * 1.2566 + t * 0.25;
+  return mix(q, spot * S + float2(cos(ring), sin(ring)) * 15.0, e * 0.9);
+}
+float3 swim(float2 c, float i, float t, float2 S) {
+  float2 P = way(i, t, S);
+  float2 F = normalize(way(i, t + 0.3, S) - way(i, t - 0.3, S) + float2(0.0001, 0.0));
+  float2 r = c - P;
+  float L = 15.0 + 3.0 * rnd(i + 5.0);
+  float2 q = float2(dot(r, F), dot(r, float2(-F.y, F.x)));
+  float k = (L - q.x) / (2.0 * L);
+  q.y += sin(k * 4.4 - t * 3.6 + i * 2.0) * k * k * 3.6;
+  return float3(k, q.y, L);
+}
+float body(float k) { return k < 0.0 || k > 0.86 ? 0.0 : 5.3 * pow(sin(3.1416 * pow(k / 0.88, 0.58)), 0.75); }
+float solid(float3 f) {
+  float a = abs(f.y);
+  if (a < body(f.x)) { return 1.0; }
+  if (f.x > 0.78 && f.x < 1.20 && a < (f.x - 0.74) * 15.0 && a > (f.x - 1.02) * 22.0) { return 2.0; }
+  float2 n = float2((f.x - 0.36) * 2.0 * f.z - 2.5, a - 5.8);
+  n = float2(n.x * 0.77 + n.y * 0.64, -n.x * 0.64 + n.y * 0.77);
+  if (n.x * n.x / 17.0 + n.y * n.y / 3.6 < 1.0) { return 2.0; }
+  return 0.0;
+}
+half4 main(float2 p) {
+  float u = max(1.0, floor(size.y / 118.0 + 0.5));
+  float2 c = floor(p / u) + 0.5;
+  float2 S = size / u;
+  float t = time;
+  float d = bayer(c) - 0.47;
+  float2 v = c / S.y;
+  float n1 = net(v * 11.0, t * 0.55);
+  float shallow = 0.32 + 0.26 * v.y - 0.10 * v.x + 0.10 * net(v * 3.0 + 4.0, t * 0.12);
+  float tone = floor(clamp(shallow, 0.0, 1.0) * 7.0 + d + 0.5) / 7.0;
+  float3 col = mix(mix(ink.rgb, deep.rgb, 0.30), mix(deep.rgb, water.rgb, 0.38), tone * 0.85);
+  for (int k = 0; k < 9; k++) {
+    float f = float(k);
+    float2 s = float2(rnd(f + 20.0) * S.x, rnd(f + 40.0) * S.y);
+    float2 e = (c - s) / float2(4.0 + 4.0 * rnd(f + 60.0), 3.0 + 2.0 * rnd(f + 70.0));
+    float l = dot(e, e);
+    if (l < 1.0) { col = mix(col, mix(ink.rgb, leaf.rgb, e.y < -0.25 + d * 0.5 ? 0.42 : 0.24), 0.55); }
+  }
+  if (abs(n1) < 0.075) { col = mix(col, water.rgb, 0.17); }
+  float age = t - fed;
+  for (int k = 0; k < 5; k++) {
+    float f = float(k);
+    if (solid(swim(c - float2(4.0, 7.0), f, t, S)) > 0.5) { col = mix(col, ink.rgb, 0.42); }
+  }
+  for (int k = 0; k < 5; k++) {
+    float f = float(k);
+    float3 q = swim(c, f, t, S);
+    float hit = solid(q);
+    float3 base = f == 1.0 ? gold.rgb : f == 3.0 ? mix(ink.rgb, leaf.rgb, 0.35) : white.rgb;
+    float3 mark = f == 1.0 ? white.rgb : f == 2.0 ? leaf.rgb : f == 3.0 ? rose.rgb : f == 4.0 ? mix(rose.rgb, gold.rgb, 0.4) : rose.rgb;
+    if (hit > 1.5) {
+      float ray = sin(q.y * 2.2 + q.x * 5.0);
+      col = mix(col, mix(base, mark, 0.18), ray > 0.2 ? 0.72 : 0.48);
+    } else if (hit > 0.5) {
+      float w = body(q.x);
+      float blot = sin(q.x * 13.0 + f * 5.0 + sin(q.y * 0.55 + f)) + 0.8 * sin(q.y * 0.6 + f * 3.0 + q.x * 5.0);
+      float3 skin = blot > 0.28 ? mark : base;
+      if (q.x < 0.17 && f != 3.0) { skin = f == 0.0 && abs(q.y) < 2.6 && q.x > 0.05 ? mark : base; }
+      float side = abs(q.y) / max(w, 0.1);
+      float shade = side * side * 0.55 + (q.y > 0.0 ? 0.12 : 0.0) + d * 0.22;
+      skin = mix(skin, mix(deep.rgb, ink.rgb, 0.25), shade > 0.52 ? 0.42 : shade > 0.28 ? 0.18 : 0.0);
+      if (abs(q.y) < 0.8 && q.x > 0.32 && q.x < 0.62) { skin = mix(skin, ink.rgb, 0.22); }
+      if (abs(q.y + 1.6) < 0.7 && q.x > 0.18 && q.x < 0.45) { skin = mix(skin, float3(1.0), 0.45); }
+      if (abs(q.x - 0.115) < 0.026 && abs(abs(q.y) - w * 0.70) < 0.75) { skin = ink.rgb; }
+      col = skin;
+    }
+  }
+  if (abs(n1 + 0.3) < 0.045) { col = mix(col, water.rgb, 0.10); }
+  if (age > 0.0 && age < 7.0) {
+    for (int k = 0; k < 6; k++) {
+      float f = float(k);
+      float2 s = floor(spot * S + float2(cos(f * 2.4), sin(f * 2.4)) * (2.0 + f + age * 0.5)) + 0.5;
+      if (age < 3.0 + f * 0.6 && abs(c.x - s.x) + abs(c.y - s.y) < 1.2) { col = gold.rgb; }
+    }
+  }
+  for (int k = 0; k < 4; k++) {
+    float f = float(k);
+    float beat = t / 5.0 + f * 0.27;
+    float a = k == 3 ? age / 2.4 : fract(beat);
+    float2 s = k == 3 ? spot * S : float2(rnd(floor(beat) + f * 7.0), rnd(floor(beat) * 1.7 + f * 11.0 + 2.0)) * S;
+    float r = length((c - s) * float2(1.0, 1.12));
+    if (a > 0.0 && a < 1.0) {
+      float R = a * (k == 3 ? 40.0 : 19.0);
+      if (abs(r - R) < 0.7 || (abs(r - R * 0.55) < 0.6 && k == 3)) { col = mix(col, white.rgb, 0.48 * (1.0 - a)); }
+    }
+  }
+  for (int k = 0; k < 14; k++) {
+    float f = mod(float(k), 7.0);
+    float2 s = f < 1.0 ? float2(0.075, 0.20) : f < 2.0 ? float2(0.195, 0.06) : f < 3.0 ? float2(0.93, 0.80) : f < 4.0 ? float2(0.80, 0.985) : f < 5.0 ? float2(0.985, 0.50) : f < 6.0 ? float2(0.03, 0.62) : float2(0.70, 0.03);
+    float R = f < 1.0 ? 17.0 : f < 2.0 ? 11.0 : f < 3.0 ? 19.0 : f < 4.0 ? 12.0 : f < 5.0 ? 9.0 : f < 6.0 ? 8.0 : 10.0;
+    float2 e = c - floor(s * S + float2(sin(t * 0.31 + f * 2.0), cos(t * 0.23 + f)) * 1.6);
+    if (k < 7) { e -= float2(3.0, 5.0); }
+    float r = length(e);
+    float a = atan(e.y, e.x) + f * 1.3 + 0.05 * sin(t * 0.4 + f);
+    float wrap = abs(mod(a + 3.1416, 6.2832) - 3.1416);
+    float rim = R + 0.6 * sin(a * 7.0 + f);
+    if (r < rim) {
+      bool slit = wrap < 0.24 && r > 1.8;
+      if (k < 7) { if (!slit) { col = mix(col, ink.rgb, 0.45); } }
+      else {
+        float lit = 0.50 - 0.30 * (e.x + e.y) / R + d * 0.24;
+        float3 g = mix(mix(ink.rgb, leaf.rgb, 0.40), mix(leaf.rgb, deep.rgb, 0.45), floor(clamp(lit, 0.0, 0.99) * 4.0) / 3.0);
+        float vein = abs(sin(a * 4.5));
+        if (vein * r < 1.1 && r > 2.5) { g = mix(g, leaf.rgb, 0.45); }
+        if (rim - r < 1.4) { g = mix(g, e.x + e.y < 0.0 ? white.rgb : ink.rgb, 0.24); }
+        if (!slit) { col = g; }
+        float2 b = c - floor(s * S + float2(sin(t * 0.31 + f * 2.0), cos(t * 0.23 + f)) * 1.6 + (f < 1.0 ? float2(3.0, 2.0) : f < 3.0 ? float2(-4.0, -3.0) : float2(90.0)));
+        float br = length(b * float2(1.0, 1.15));
+        float ba = atan(b.y, b.x);
+        float outer = 9.0 * (0.62 + 0.38 * abs(cos(ba * 4.0)));
+        float inner = 6.2 * (0.60 + 0.40 * abs(sin(ba * 4.0)));
+        if (br < outer + 1.0) { col = mix(ink.rgb, rose.rgb, 0.35); }
+        if (br < outer) { col = mix(rose.rgb, leaf.rgb, clamp(0.55 - br / 15.0 + d * 0.3, 0.0, 0.6)); if (br > outer - 1.6) { col = mix(rose.rgb, white.rgb, 0.45); } }
+        if (br < inner) { col = br > inner - 1.5 ? white.rgb : mix(rose.rgb, white.rgb, 0.50 + d * 0.3); }
+        if (br < 2.1) { col = d > 0.0 ? gold.rgb : mix(gold.rgb, white.rgb, 0.6); }
+      }
+    }
+  }
+  float2 z = c - float2(S.x * 0.5 + cos(t * 0.33) * S.x * 0.33 + sin(t * 1.9) * 5.0, S.y * 0.45 + sin(t * 0.47) * S.y * 0.32);
+  float gl = length(z);
+  float on = 0.5 + 0.5 * sin(t * 2.1);
+  if (gl < 5.0) { col = mix(col, gold.rgb, (gl < 1.1 ? 0.95 : 0.22 * (1.0 - gl / 5.0)) * on); }
+  return half4(half3(col), 1.0);
+}
+"""
+    }
+    Canvas { fill: true; onTap: { spot = [x / width, y / height]; fed = time } }
+  }
+}

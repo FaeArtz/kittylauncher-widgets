@@ -258,6 +258,66 @@
    "category": "pen & paper"
   },
   {
+   "id": "koi",
+   "name": "koi",
+   "description": "Koi in a pond at night. Tap the water to feed them",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/koi/widget.owl",
+   "bytes": 8226,
+   "sha256": "9fe433a63bf5608db39106c8a77ebf7134ea6d88759a4e7fb9a7ddd91cc0fb3f",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   },
+   "preview": {
+    "path": "widgets/koi/preview.png",
+    "bytes": 47522,
+    "sha256": "2d16b1ecdf7793dc722d29f330b59fbafd28fd1ed22bad2d509d92a1d42e2483"
+   },
+   "category": "music & art"
+  },
+  {
+   "id": "lava-lamp",
+   "name": "lava lamp",
+   "description": "A pixel lava lamp in your theme colors",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    2.0,
+    3.0
+   ],
+   "owl": 10,
+   "path": "widgets/lava-lamp/widget.owl",
+   "bytes": 3695,
+   "sha256": "6c52599bc0c190a0e0ba31b820f18369a9f316070b207cfafb758b4b6f886c36",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   },
+   "preview": {
+    "path": "widgets/lava-lamp/preview.png",
+    "bytes": 35379,
+    "sha256": "49e23557f2bbc47f256c49f9d27dc6508aa1a7b5aefbfbd37e0e6d2315913908"
+   },
+   "category": "music & art"
+  },
+  {
    "id": "matrix",
    "name": "matrix",
    "description": "Falling characters in the colors of your theme. Tap to set the speed or get other rain",

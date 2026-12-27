@@ -1,0 +1,73 @@
+widget "lava lamp" {
+  size: 2x3
+  padding: 0
+  meta { owl: 10; description: "A pixel lava lamp in your theme colors"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  Shader {
+    fill: true
+    uniforms: { ink: background, liquid: purple, wax: magenta, light: bright_magenta, steel: foreground }
+    code: """
+uniform float4 ink; uniform float4 liquid; uniform float4 wax; uniform float4 light; uniform float4 steel;
+float bayer(float2 a) { a = floor(a); float2 b = floor(a * 0.5); return fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.25 * fract(b.x * 0.5 + b.y * b.y * 0.75); }
+float glass(float y) { return y < 0.62 ? mix(0.078, 0.158, smoothstep(0.10, 0.62, y)) : mix(0.158, 0.112, smoothstep(0.62, 0.80, y)); }
+half4 main(float2 p) {
+  float u = max(1.0, floor(size.y / 150.0 + 0.5));
+  float2 c = floor((p - float2(floor(size.x * 0.5), 0.0)) / u) + 0.5;
+  float H = size.y / u;
+  float x = c.x / H;
+  float y = c.y / H;
+  float d = bayer(c) - 0.47;
+  float glow = exp(-(x * x * 14.0 + (y - 0.5) * (y - 0.5) * 7.0)) * (0.36 + 0.04 * sin(time * 0.7));
+  glow = floor(glow * 14.0 + d + 0.5) / 14.0;
+  float4 o = float4(wax.rgb * glow, glow);
+  float ax = abs(x);
+  float px = 1.0 / H;
+  if (y > 0.125 && y < 0.80) {
+    float w = glass(y);
+    if (ax < w) {
+      float heat = 0.0;
+      float2 slope = float2(0.0);
+      for (int i = 0; i < 7; i++) {
+        float f = float(i);
+        float s = 0.10 + fract(f * 0.371) * 0.09;
+        float2 b = float2(sin(time * s * 1.7 + f * 2.4) * 0.062, 0.475 + 0.33 * sin(time * s + f * 1.93));
+        float r = 0.030 + 0.019 * fract(f * 0.618);
+        float2 e = float2(x, (y - b.y) * 0.86) - float2(b.x, 0.0);
+        float q = r * r / (dot(e, e) + 0.0001);
+        heat += q;
+        slope += e * q / r;
+      }
+      heat += smoothstep(0.055, 0.0, 0.80 - y + 0.012 * sin(x * 30.0 + time * 0.5)) * 1.6;
+      float3 col = mix(ink.rgb, liquid.rgb, 0.20 + 0.34 * y + 0.12 * (1.0 - ax / w));
+      col = mix(col, wax.rgb, clamp(heat - 0.35, 0.0, 1.0) * 0.30 + d * 0.05);
+      if (heat > 1.0) {
+        float lit = 0.42 + 0.55 * (y - 0.2) - slope.y * 0.16 - slope.x * 0.22 + min(heat - 1.0, 1.0) * 0.18;
+        float tone = floor(clamp(lit, 0.0, 0.99) * 4.0 + d * 0.9 + 0.5);
+        col = tone < 1.0 ? mix(wax.rgb, liquid.rgb, 0.60) : tone < 2.0 ? mix(wax.rgb, liquid.rgb, 0.22) : tone < 3.0 ? wax.rgb : light.rgb;
+        if (heat < 1.10) { col = mix(col, liquid.rgb, 0.45); }
+      }
+      float edge = (w - ax) / px;
+      if (edge < 1.5) { col = mix(col, ink.rgb, 0.35); }
+      float hi = (x + w * 0.70) / px;
+      if (hi > -1.0 && hi < 1.2 && y > 0.17 && y < 0.60) { col = mix(col, float3(1.0), 0.34); }
+      if (hi > -1.0 && hi < 1.2 && y > 0.63 && y < 0.67) { col = mix(col, float3(1.0), 0.26); }
+      if (abs(x - w * 0.80) < px * 0.7 && y > 0.30 && y < 0.73) { col = mix(col, light.rgb, 0.30); }
+      return half4(half3(col), 1.0);
+    }
+  }
+  float m = -1.0;
+  if (y > 0.045 && y <= 0.125) { m = mix(0.050, 0.078, (y - 0.045) / 0.08); }
+  if (y >= 0.80 && y < 0.955) { float t = (y - 0.80) / 0.155; m = t < 0.42 ? mix(0.116, 0.070, t / 0.42) : mix(0.070, 0.135, (t - 0.42) / 0.58); }
+  if (ax < m) {
+    float s = x / m;
+    float shade = 0.62 - 0.50 * abs(s + 0.35) + (abs(s + 0.42) < 0.10 ? 0.34 : 0.0) + d * 0.16;
+    if (y > 0.80 && y < 0.83) { shade += 0.10; }
+    if (abs(y - 0.120) < px * 0.8 || abs(y - 0.803) < px * 0.8 || abs(y - 0.950) < px) { shade *= 0.55; }
+    float3 col = mix(mix(ink.rgb, liquid.rgb, 0.22), steel.rgb, floor(clamp(shade, 0.0, 1.0) * 6.0) / 6.0);
+    if (y > 0.80) { col = mix(col, wax.rgb, 0.20 * (1.0 - (y - 0.80) / 0.155)); }
+    return half4(half3(col), 1.0);
+  }
+  return half4(o);
+}
+"""
+  }
+}
