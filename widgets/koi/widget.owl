@@ -8,6 +8,7 @@ widget "koi" {
     fill: true
     Shader {
       fill: true
+      pixels: 118
       uniforms: { ink: background, deep: blue, water: cyan, leaf: purple, rose: magenta, white: bright_foreground, gold: bright_yellow, spot: spot, fed: fed }
       code: """
 uniform float4 ink; uniform float4 deep; uniform float4 water; uniform float4 leaf; uniform float4 rose; uniform float4 white; uniform float4 gold;

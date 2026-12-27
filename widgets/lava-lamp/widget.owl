@@ -4,6 +4,7 @@ widget "lava lamp" {
   meta { owl: 10; description: "A pixel lava lamp in your theme colors"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
   Shader {
     fill: true
+    pixels: 150
     uniforms: { ink: background, liquid: purple, wax: magenta, light: bright_magenta, steel: foreground }
     code: """
 uniform float4 ink; uniform float4 liquid; uniform float4 wax; uniform float4 light; uniform float4 steel;

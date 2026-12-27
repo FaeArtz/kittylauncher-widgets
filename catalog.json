@@ -270,8 +270,8 @@
    ],
    "owl": 10,
    "path": "widgets/koi/widget.owl",
-   "bytes": 8226,
-   "sha256": "9fe433a63bf5608db39106c8a77ebf7134ea6d88759a4e7fb9a7ddd91cc0fb3f",
+   "bytes": 8244,
+   "sha256": "f229d3b623e5b824e28caaf2f9ddbfd3c7b81e74c29129c1180bfdec7997be73",
    "rights": {
     "commands": [],
     "hosts": [],
@@ -300,8 +300,8 @@
    ],
    "owl": 10,
    "path": "widgets/lava-lamp/widget.owl",
-   "bytes": 3695,
-   "sha256": "6c52599bc0c190a0e0ba31b820f18369a9f316070b207cfafb758b4b6f886c36",
+   "bytes": 3711,
+   "sha256": "03c5334f9a8d2c94b6fe31e46712701497ed4f5f91fbecf1eeaffd1beef7c90f",
    "rights": {
     "commands": [],
     "hosts": [],
