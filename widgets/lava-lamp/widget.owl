@@ -1,13 +1,16 @@
 widget "lava lamp" {
   size: 2x3
   padding: 0
-  meta { owl: 10; description: "A pixel lava lamp in your theme colors"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  meta { owl: 10; description: "A pixel lava lamp in your theme colors. Tilt your phone and the wax follows"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  state sway = true persist // switch: the wax follows your phone
+  fps: sway ? 30 : 15
   Shader {
     fill: true
+    tilt: sway
     pixels: 150
     uniforms: { ink: background, liquid: purple, wax: magenta, light: bright_magenta, steel: foreground }
     code: """
-uniform float4 ink; uniform float4 liquid; uniform float4 wax; uniform float4 light; uniform float4 steel;
+uniform float2 tilt; uniform float4 ink; uniform float4 liquid; uniform float4 wax; uniform float4 light; uniform float4 steel;
 float bayer(float2 a) { a = floor(a); float2 b = floor(a * 0.5); return fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.25 * fract(b.x * 0.5 + b.y * b.y * 0.75); }
 float glass(float y) { return y < 0.62 ? mix(0.078, 0.158, smoothstep(0.10, 0.62, y)) : mix(0.158, 0.112, smoothstep(0.62, 0.80, y)); }
 half4 main(float2 p) {
@@ -26,18 +29,26 @@ half4 main(float2 p) {
     float w = glass(y);
     if (ax < w) {
       float heat = 0.0;
+      float2 g = float2(tilt.x, 1.0 - tilt.y);
+      float far = abs(g.y) * 0.33 + abs(g.x) * 0.10;
+      float wide = abs(g.y) + abs(g.x) * 3.4;
       float2 slope = float2(0.0);
       for (int i = 0; i < 7; i++) {
         float f = float(i);
         float s = 0.10 + fract(f * 0.371) * 0.09;
-        float2 b = float2(sin(time * s * 1.7 + f * 2.4) * 0.062, 0.475 + 0.33 * sin(time * s + f * 1.93));
+        float2 b = float2(0.0, 0.475) + g * far * sin(time * s + f * 1.93) + float2(g.y, -g.x) * wide * sin(time * s * 1.7 + f * 2.4) * 0.062;
+        b.y = clamp(b.y, 0.145, 0.785);
+        float room = max(glass(b.y) - 0.026, 0.0);
+        b.x = clamp(b.x, -room, room);
         float r = 0.030 + 0.019 * fract(f * 0.618);
         float2 e = float2(x, (y - b.y) * 0.86) - float2(b.x, 0.0);
         float q = r * r / (dot(e, e) + 0.0001);
         heat += q;
         slope += e * q / r;
       }
-      heat += smoothstep(0.055, 0.0, 0.80 - y + 0.012 * sin(x * 30.0 + time * 0.5)) * 1.6;
+      float foot = max(g.y > 0.0 ? 0.325 * g.y + 0.112 * abs(g.x) : -0.345 * g.y + 0.078 * abs(g.x), 0.158 * abs(g.x) + 0.145 * g.y);
+      float deep = foot - dot(float2(x, y - 0.475), g);
+      heat += smoothstep(0.055 + 0.045 * abs(g.x), 0.0, deep + 0.012 * sin((x * g.y - y * g.x) * 30.0 + time * 0.5)) * 1.6;
       float3 col = mix(ink.rgb, liquid.rgb, 0.20 + 0.34 * y + 0.12 * (1.0 - ax / w));
       col = mix(col, wax.rgb, clamp(heat - 0.35, 0.0, 1.0) * 0.30 + d * 0.05);
       if (heat > 1.0) {

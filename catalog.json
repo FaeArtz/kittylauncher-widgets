@@ -260,7 +260,7 @@
   {
    "id": "koi",
    "name": "koi",
-   "description": "Koi in a pond at night. Tap the water to feed them",
+   "description": "Koi in a pond at night. Tap the water to feed them, tap a koi to pet it",
    "version": "1.0",
    "license": "MIT",
    "author": "FaeArtz",
@@ -270,8 +270,8 @@
    ],
    "owl": 10,
    "path": "widgets/koi/widget.owl",
-   "bytes": 8244,
-   "sha256": "f229d3b623e5b824e28caaf2f9ddbfd3c7b81e74c29129c1180bfdec7997be73",
+   "bytes": 11516,
+   "sha256": "4a535ce44552bd34f000103e36f1c1c528a2482a3f748f06cb82ec0cd8325d1a",
    "rights": {
     "commands": [],
     "hosts": [],
@@ -290,7 +290,7 @@
   {
    "id": "lava-lamp",
    "name": "lava lamp",
-   "description": "A pixel lava lamp in your theme colors",
+   "description": "A pixel lava lamp in your theme colors. Tilt your phone and the wax follows",
    "version": "1.0",
    "license": "MIT",
    "author": "FaeArtz",
@@ -300,8 +300,8 @@
    ],
    "owl": 10,
    "path": "widgets/lava-lamp/widget.owl",
-   "bytes": 3711,
-   "sha256": "03c5334f9a8d2c94b6fe31e46712701497ed4f5f91fbecf1eeaffd1beef7c90f",
+   "bytes": 4407,
+   "sha256": "c05e9b74529a84f152bf0b3def3588043075bc9f74d94c7528c4ee96758e46f7",
    "rights": {
     "commands": [],
     "hosts": [],
