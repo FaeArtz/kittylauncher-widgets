@@ -1,12 +1,17 @@
 widget "dice" {
   size: 4x2
-  meta { owl: 10; description: "All dice for pen and paper, d4 to d100, with a modifier. Tap a die to roll"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  meta { owl: 10; description: "Pixel dice for pen and paper, d4 to d100, with a modifier. Tap a die to roll, a natural 20 sparkles"; version: "1.1"; license: "MIT"; author: "FaeArtz" }
 
   state amount = 1 persist
   state bonus = 0 persist
   state sides = 20 persist
   state rolls = []
   state history = []
+  state rolled = -100
+  // seconds in which something still moves, after that the picture rests
+  state busy = 0
+  fps: busy > 0 ? 30 : 5
+  every 1s { if busy > 0 { busy = busy - 1 } }
   let total = sum(rolls) + bonus
   let crit = len(rolls) == 1 && sides == 20 && rolls[0] == 20
   let fumble = len(rolls) == 1 && sides == 20 && rolls[0] == 1
@@ -17,7 +22,79 @@ widget "dice" {
     Row {
       weight: 1
       align: center
-      Text { text: len(rolls) == 0 ? "?" : total; style: huge; color: crit ? magenta : fumble ? red : accent }
+      Box {
+        width: 104
+        height: 96
+        Shader {
+          fill: true
+          pixels: 72
+          uniforms: { ink: background, dye: sides == 100 ? cyan : fumble ? red : purple, rose: magenta, white: bright_foreground, gold: bright_yellow, sides: sides, rolled: rolled, lucky: crit ? 1 : 0 }
+          code: """
+uniform float4 ink; uniform float4 dye; uniform float4 rose; uniform float4 white; uniform float4 gold; uniform float sides; uniform float rolled; uniform float lucky;
+float bayer(float2 a) { a = floor(a); float2 b = floor(a * 0.5); return fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.25 * fract(b.x * 0.5 + b.y * b.y * 0.75); }
+float rnd(float n) { return fract(sin(n * 91.7) * 4375.85); }
+// distance to a shape with n sides, 1.0 at its corners
+float poly(float2 q, float n, float turn) { float s = 6.28318 / n; float a = atan(q.x, -q.y) - turn; return length(q) * cos(s * 0.5 - mod(a, s)) / cos(s * 0.5); }
+half4 main(float2 p) {
+  float u = max(1.0, floor(size.y / 72.0 + 0.5));
+  float2 c = floor(p / u) + 0.5;
+  float2 S = floor(size / u);
+  float age = time - rolled;
+  float shake = age < 0.0 || age > 0.6 ? 0.0 : 1.0 - age / 0.6;
+  float hop = abs(sin(age * 15.7)) * shake * 9.0;
+  float2 q = c - float2(floor(S.x * 0.5) + floor(3.0 * sin(age * 41.0) * shake), floor(S.y * 0.54) - floor(hop));
+  float turn = floor(sin(age * 21.0) * shake * 6.0) * 0.10;
+  float d = bayer(c) - 0.47;
+  float R = 30.0;
+  float outer; float inner; float faces;
+  float2 k = q / R;
+  k = float2(k.x * cos(turn) - k.y * sin(turn), k.x * sin(turn) + k.y * cos(turn));
+  if (sides < 5.0) { k.y -= 0.20; outer = poly(k / 1.12, 3.0, 0.0); inner = poly((k - float2(0.0, 0.03)) / 0.86, 3.0, 0.0); faces = 3.0; }
+  else if (sides < 7.0) { outer = poly(k / 1.12, 4.0, 0.7854); inner = poly(k / 0.86, 4.0, 0.7854); faces = 4.0; }
+  else if (sides < 9.0) { outer = poly(k * float2(1.12, 1.0), 4.0, 0.0); inner = poly((k - float2(0.0, 0.04)) / 0.80, 3.0, 0.0); faces = 4.0; }
+  else if (sides < 11.0 || sides > 50.0) { outer = poly(k * float2(1.0, 1.10), 4.0, 0.0); inner = poly(k * float2(1.62, 1.30), 4.0, 0.0); faces = 4.0; }
+  else if (sides < 13.0) { outer = poly(k, 10.0, 0.0); inner = poly(k / 0.68, 5.0, 0.0); faces = 5.0; }
+  else { outer = poly(k, 6.0, 0.0); inner = poly((k - float2(0.0, 0.02)) / 0.74, 3.0, 0.0); faces = 6.0; }
+  float3 col = float3(0.0);
+  float a = 0.0;
+  float2 low = c - float2(S.x * 0.5, S.y * 0.54 + 29.0);
+  if (length(low * float2(1.0, 5.0)) < 24.0 - hop) { col = ink.rgb * 0.6; a = 0.5; }
+  if (outer < 1.0) {
+    a = 1.0;
+    float side = floor((atan(k.x, -k.y) + 6.28318) / (6.28318 / faces) + (faces == 4.0 && sides < 7.0 ? 0.5 : 0.0));
+    float at = (side + (faces == 4.0 && sides < 7.0 ? 0.0 : 0.5)) * 6.28318 / faces;
+    float lit = inner < 1.0 ? 0.60 - 0.14 * k.y : 0.40 + 0.30 * dot(float2(sin(at), -cos(at)), float2(-0.55, -0.83));
+    lit = floor(clamp(lit, 0.0, 1.0) * 9.0 + d * 0.8 + 0.5) / 9.0;
+    col = lit < 0.5 ? mix(ink.rgb, dye.rgb, 0.22 + lit * 1.3) : mix(dye.rgb, white.rgb, (lit - 0.5) * 0.55);
+    if (inner < 1.0) { col = mix(col, ink.rgb, 0.30); }
+    if (abs(inner - 1.0) < 0.045) { col = mix(dye.rgb, white.rgb, 0.45); }
+    if (outer > 0.94) { col = mix(ink.rgb, dye.rgb, 0.30); }
+  }
+  if (lucky > 0.5 && age > 0.5 && age < 3.4) {
+    for (int i = 0; i < 9; i++) {
+      float f = float(i);
+      float born = 0.5 + 0.17 * f;
+      float life = (age - born) / 1.1;
+      if (life > 0.0 && life < 1.0) {
+        float w = f * 2.4 + rnd(rolled + f);
+        float2 s = abs(floor(c) - floor(S * 0.5 + float2(sin(w), -cos(w)) * (20.0 + 13.0 * life + 5.0 * rnd(f)) ));
+        float len = floor(4.0 * sin(life * 3.14159) + 0.5);
+        if (min(s.x, s.y) < 0.5 && s.x + s.y <= len || s.x + s.y < len * 0.5) { col = s.x + s.y < 1.0 ? white.rgb : f - 2.0 * floor(f * 0.5) < 0.5 ? gold.rgb : rose.rgb; a = 1.0; }
+      }
+    }
+  }
+  return half4(half3(col * a), a);
+}
+"""
+        }
+        Canvas {
+          fill: true
+          // while it rolls, other numbers rush past
+          let shown = len(rolls) == 0 ? sides : busy > 0 && time - rolled < 0.55 ? 1 + floor(abs(sin(floor(time * 18) * 12.9)) * sides * amount) : total
+          let digits = len("${shown}")
+          text(shown, width / 2, height * (sides == 4 ? 0.62 : sides == 8 || sides == 20 ? 0.565 : 0.54), size: digits > 2 ? 17 : sides == 4 || sides == 8 || sides == 20 ? 20 : 25, align: center, bold: true, color: len(rolls) == 0 ? muted : bright_foreground)
+        }
+      }
       Column {
         weight: 1
         gap: 0
@@ -44,6 +121,8 @@ widget "dice" {
             if len(rolls) > 0 { history = take([total] + history, 8) }
             sides = d
             rolls = range(amount).map(i => random(1, d))
+            rolled = time
+            busy = 4
             haptic()
           }
           Text { text: d == 100 ? "%" : d; color: d == sides ? magenta : foreground; align: center }

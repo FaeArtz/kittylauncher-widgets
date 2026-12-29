@@ -68,8 +68,8 @@
   {
    "id": "dice",
    "name": "dice",
-   "description": "All dice for pen and paper, d4 to d100, with a modifier. Tap a die to roll",
-   "version": "1.0",
+   "description": "Pixel dice for pen and paper, d4 to d100, with a modifier. Tap a die to roll, a natural 20 sparkles",
+   "version": "1.1",
    "license": "MIT",
    "author": "FaeArtz",
    "size": [
@@ -78,8 +78,8 @@
    ],
    "owl": 10,
    "path": "widgets/dice/widget.owl",
-   "bytes": 2232,
-   "sha256": "dcd5e2626d016cf71252d9945daa98ccb1200a726c41ab66a220353617ad51b8",
+   "bytes": 6886,
+   "sha256": "a82539a9b004f6a6a55c21487ea2042555dacc8e5ac75f4580ef8695c1731c27",
    "rights": {
     "commands": [],
     "hosts": [],
@@ -92,8 +92,8 @@
    },
    "preview": {
     "path": "widgets/dice/preview.png",
-    "bytes": 7730,
-    "sha256": "45baf5bed17c5874d27323ab109b7f1f162396af2069b22945ff192b3db1fdc3"
+    "bytes": 14727,
+    "sha256": "ab2f8f6bbd25c8e9e52e4f3ce43382244c70256c6ba84c4b141b7949315d0942"
    },
    "category": "pen & paper"
   },
@@ -440,6 +440,36 @@
     "sha256": "98c5dd57f642bd25e9640027a2afb2e0321cb52c5e3f07bc38e022f6cad9d78f"
    },
    "category": "time"
+  },
+  {
+   "id": "rain-window",
+   "name": "rain window",
+   "description": "A rainy night behind the window, with city lights and a warm cup of tea. Tap for lightning",
+   "version": "1.0",
+   "license": "MIT",
+   "author": "FaeArtz",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/rain-window/widget.owl",
+   "bytes": 6679,
+   "sha256": "fd573b24fe01c11eb0bd4e553869cf52b46172868d4119d5487dae8e8ec824fc",
+   "rights": {
+    "commands": [],
+    "hosts": [],
+    "pages": [],
+    "files": [],
+    "android": [],
+    "actions": []
+   },
+   "preview": {
+    "path": "widgets/rain-window/preview.png",
+    "bytes": 128445,
+    "sha256": "e0e14642f71764336ed69d7563441ae703c0b739f9b3d1ccde6bfd94e3fa5507"
+   },
+   "category": "music & art"
   },
   {
    "id": "servers",

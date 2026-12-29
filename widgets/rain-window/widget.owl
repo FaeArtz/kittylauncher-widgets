@@ -1,0 +1,129 @@
+widget "rain window" {
+  size: 4x2
+  padding: 0
+  meta { owl: 10; description: "A rainy night behind the window, with city lights and a warm cup of tea. Tap for lightning"; version: "1.0"; license: "MIT"; author: "FaeArtz" }
+  state storm = true persist // switch: tap for lightning
+  state flash = [0.5, -100]
+  fps: 20
+  Box {
+    fill: true
+    Shader {
+      fill: true
+      pixels: tileHeight > tileWidth * 1.2 ? 240 : 120
+      uniforms: { ink: background, deep: blue, water: cyan, leaf: purple, rose: magenta, white: bright_foreground, gold: bright_yellow, flash: flash }
+      code: """
+uniform float4 ink; uniform float4 deep; uniform float4 water; uniform float4 leaf; uniform float4 rose; uniform float4 white; uniform float4 gold; uniform float2 flash;
+float bayer(float2 a) { a = floor(a); float2 b = floor(a * 0.5); return fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.25 * fract(b.x * 0.5 + b.y * b.y * 0.75); }
+float rnd(float n) { return fract(sin(n * 91.7) * 4375.85); }
+float sky(float age) { return age < 0.0 || age > 2.0 ? 0.0 : exp(-age * 3.0) * (0.65 + 0.35 * sin(age * 46.0)); }
+float3 city(float2 c, float2 S, float d, float bright) {
+  float y = c.y / S.y;
+  float3 col = mix(mix(ink.rgb, leaf.rgb, 0.16), mix(ink.rgb, deep.rgb, 0.34), smoothstep(0.0, 0.9, y));
+  float block = floor(c.x / 17.0);
+  float roof = S.y * (0.34 + 0.32 * rnd(block + 3.0));
+  if (c.y > roof) {
+    col = mix(col, ink.rgb, 0.45);
+    float2 w = floor(float2(mod(c.x, 17.0) / 4.25, (c.y - roof) / 8.0));
+    float lit = rnd(w.x + w.y * 7.0 + block * 31.0);
+    if (lit > 0.86 && mod(c.x, 4.25) > 1.5 && mod(c.y - roof, 8.0) > 4.5) { col = mix(col, gold.rgb, 0.26); }
+  }
+  for (int i = 0; i < 11; i++) {
+    float f = float(i);
+    float2 at = float2((f + 0.2 + 0.7 * rnd(f + 40.0)) / 11.0 * S.x, S.y * (0.46 + 0.36 * rnd(f + 9.0)));
+    float r = 8.0 + 9.0 * rnd(f + 21.0);
+    float l = length(c - at) / r;
+    if (l < 1.0) {
+      float k = fract(f * 0.381);
+      float3 tint = k < 0.28 ? rose.rgb : k < 0.52 ? gold.rgb : k < 0.78 ? water.rgb : leaf.rgb;
+      col += tint * ((l > 0.86 ? 0.25 : 0.18) + 0.10 * (1.0 - l)) * (0.80 + 0.20 * sin(time * (0.3 + 0.4 * rnd(f)) + f * 2.0));
+    }
+  }
+  return mix(col, mix(white.rgb, water.rgb, 0.35), bright * (0.62 - 0.40 * y + d * 0.12));
+}
+half4 main(float2 p) {
+  float high = size.y > size.x * 1.2 ? 240.0 : 120.0;
+  float u = max(1.0, floor(size.y / high + 0.5));
+  float2 c = floor(p / u) + 0.5;
+  float2 S = floor(size / u);
+  float t = time;
+  float d = bayer(c) - 0.47;
+  float age = t - flash.y;
+  float bright = sky(age);
+  float sill = S.y - 17.0;
+  // small drops that stay where they are, and one running drop in every column
+  float2 look = c;
+  float shine = 0.0;
+  float2 g = floor(c / 13.0);
+  float seed = rnd(g.x * 3.1 + g.y * 17.3);
+  float2 mid = (g + 0.25 + 0.5 * float2(rnd(seed * 71.0), rnd(seed * 33.0))) * 13.0;
+  float2 q = c - mid;
+  float big = 1.0 + 1.6 * rnd(seed * 13.0);
+  if (seed > 0.62 && length(q) < big) { look = c - q * 5.0; shine = q.y < 0.0 && q.x < 0.0 ? 0.34 : 0.07; }
+  for (int k = 0; k < 2; k++) {
+    float wide = 34.0 + 17.0 * float(k);
+    float lane = floor(c.x / wide + 0.5 * float(k));
+    float s = rnd(lane * 5.7 + float(k) * 50.0);
+    float ride = t * (0.07 + 0.09 * s) + s * 9.0;
+    float turn = floor(ride);
+    float go = fract(ride);
+    // drops stop and slip on
+    go = go + 0.045 * sin(go * 25.0);
+    float x = (lane - 0.5 * float(k) + 0.2 + 0.6 * rnd(s * 19.0 + turn)) * wide;
+    float y = go * (S.y + 40.0) - 10.0;
+    float2 r = c - float2(x + 1.6 * sin(c.y * 0.13 + s * 20.0), y);
+    float R = 2.4 + 1.5 * s;
+    float2 e = r.y < 0.0 ? float2(r.x, r.y * 0.62) : r;
+    if (length(e) < R) { look = c - r * 5.0; shine = r.x < -0.4 && r.y < 0.6 ? 0.60 : 0.14; }
+    else if (r.y < 0.0 && r.y > -44.0 && abs(r.x) < 1.0) { look = c + float2(3.0, -4.0); shine = 0.17 * (1.0 + r.y / 44.0) + 0.005; }
+  }
+  float3 col = city(look, S, d, bright);
+  if (shine == 0.0) {
+    // rain in the air
+    float2 a = float2(c.x + c.y * 0.16, c.y);
+    float fall = rnd(floor(a.x / 2.0) * 1.7);
+    if (fall > 0.74 && fract((a.y - t * (120.0 + 70.0 * fall)) / 90.0 + fall * 13.0) < 0.12) { col = mix(col, water.rgb, 0.10); }
+    if (age > 0.0 && age < 0.42) {
+      float step_ = floor(c.y / 7.0);
+      float fx = flash.x * S.x + (rnd(step_ + flash.y) - 0.5) * 15.0;
+      float nx = flash.x * S.x + (rnd(step_ + 1.0 + flash.y) - 0.5) * 15.0;
+      float off = abs(c.x - mix(fx, nx, fract(c.y / 7.0)));
+      if (c.y < S.y * 0.62 && off < 3.0) { col = mix(col, white.rgb, (off < 1.1 ? 1.0 : 0.4) * (1.0 - age / 0.42)); }
+    }
+  }
+  col = mix(col, mix(white.rgb, water.rgb, 0.3), shine * (0.75 + 0.5 * bright));
+  col = floor(col * 22.0 + d * 0.9 + 0.5) / 22.0;
+  // the frame: two panes, sill and a cup of tea
+  float3 wood = mix(ink.rgb, leaf.rgb, 0.40);
+  float edge = min(min(c.x, S.x - c.x), c.y);
+  float bar = abs(c.x - floor(S.x * 0.5));
+  if (edge < 4.0 || bar < 2.6) { col = mix(wood, white.rgb, edge < 1.0 || abs(bar - 2.0) < 0.6 ? 0.16 : 0.02) + bright * 0.10; }
+  if (c.y > sill) {
+    float in_ = c.y - sill;
+    col = mix(wood, in_ < 2.0 ? rose.rgb : ink.rgb, in_ < 2.0 ? 0.30 : 0.10 + 0.035 * in_) + (in_ < 2.0 ? bright * 0.35 : 0.0);
+    if (in_ > 4.0 && mod(c.x + 9.0 * floor(in_ / 6.0), 41.0) < 1.0) { col = mix(col, ink.rgb, 0.35); }
+  }
+  float2 m = c - float2(floor(S.x * 0.80), sill + 3.5);
+  float warm = exp(-dot(m + float2(0.0, 6.0), m + float2(0.0, 6.0)) / 420.0);
+  col += gold.rgb * warm * 0.13;
+  if (m.y > -14.0 && m.y < 0.0 && abs(m.x) < 8.0 - (m.y > -2.0 ? 1.6 : 0.0)) {
+    col = mix(rose.rgb, ink.rgb, 0.12 + (m.x > 3.0 ? 0.26 : 0.0) + (m.y > -2.0 ? 0.15 : 0.0));
+    if (m.x < -5.0 && m.y > -11.0 && m.y < -4.0) { col = mix(col, white.rgb, 0.40); }
+    if (m.y < -12.0) { col = abs(m.x) < 6.6 ? mix(gold.rgb, ink.rgb, 0.45) : mix(rose.rgb, white.rgb, 0.35); }
+    float2 h = float2(abs(m.x), m.y + 7.0);
+    if ((h.y == 0.0 || h.y == -1.0) && h.x < 2.6 && h.x > (h.y < 0.0 ? 0.4 : -1.0) || h.y == 1.0 && h.x < 1.6 || h.y == 2.0 && h.x < 0.6) { col = white.rgb; }
+  }
+  float handle = length((m - float2(9.0, -7.5)) * float2(1.0, 0.85));
+  if (m.x > 7.9 && handle < 4.4 && handle > 2.2) { col = mix(rose.rgb, ink.rgb, 0.38); }
+  if (m.y < -15.0 && m.y > -36.0) {
+    float up = (-15.0 - m.y) / 21.0;
+    float sway = 2.6 * sin(m.y * 0.34 + t * 1.5) * (0.3 + up);
+    float puff = min(abs(m.x + 2.5 - sway), abs(m.x - 2.5 - sway * 0.8 - 0.6));
+    if (puff < 1.0) { col = mix(col, white.rgb, 0.26 * (1.0 - up)); }
+  }
+  return half4(half3(col), 1.0);
+}
+"""
+    }
+    Canvas { fill: true; onTap: { if storm { flash = [x / width, time] } } }
+  }
+}
