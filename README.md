@@ -10,6 +10,8 @@ widgets/<id>/widget.owl   one widget per folder, id made of a-z, 0-9 and -
 widgets/<id>/preview.png  a picture of the tile for the store list, optional, 512 KB at most
 widgets/<id>/category     one line for the filter in the store, optional: daily, time, music & art, linux, games
                           or pen & paper
+icons/<id>/icons.txt      one pixel icon pack per folder, see [icons](icons/README.md)
+icons.json                generated from the icon packs after a merge
 catalog.json              generated, don't edit it by hand
 scripts/build-catalog.py  checks all widgets and writes catalog.json
 ```
@@ -31,6 +33,10 @@ from each widget later.
 What doesn't get in: widgets that send data somewhere without asking, commands that change something without a tap,
 and anything that only works with tracking or ads. Raise the `version` in `meta` for updates. If an update needs new
 permissions, the app asks again.
+
+## Send in pixel icons
+
+Icon packs are plain text files. How to draw one and send it in, even from your phone: [icons/README.md](icons/README.md).
 
 ## License
 

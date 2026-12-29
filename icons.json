@@ -1,0 +1,29 @@
+{
+ "format": 1,
+ "packs": [
+  {
+   "id": "candy",
+   "name": "Candy",
+   "about": "every icon in its own sweet color",
+   "author": "kittylauncher",
+   "version": "1.0",
+   "license": "MIT",
+   "icons": 38,
+   "path": "icons/candy/icons.txt",
+   "bytes": 8801,
+   "sha256": "333f3267328e5a3b099c3567e9b24351a167542fb453e04013a247afe71be821"
+  },
+  {
+   "id": "pocket",
+   "name": "Pocket",
+   "about": "three greens, like an old handheld",
+   "author": "kittylauncher",
+   "version": "1.0",
+   "license": "MIT",
+   "icons": 38,
+   "path": "icons/pocket/icons.txt",
+   "bytes": 10855,
+   "sha256": "ec63517bf015f24db98425471c28e46a5536a9da349adb9d0e41121349968e4c"
+  }
+ ]
+}
