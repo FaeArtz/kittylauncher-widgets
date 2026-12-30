@@ -2,6 +2,42 @@
  "format": 1,
  "widgets": [
   {
+   "id": "agent-world",
+   "name": "agent world",
+   "description": "Your agents as little cats in a pixel world: who waits, who works, who sleeps",
+   "version": "1.1",
+   "license": "MIT",
+   "author": "anonymous",
+   "size": [
+    4.0,
+    2.0
+   ],
+   "owl": 10,
+   "path": "widgets/agent-world/widget.owl",
+   "bytes": 19846,
+   "sha256": "f30f30f9fd33d1a1e5d6722006bc1a7872c23fdc740298250be6d4ffb02dccb0",
+   "rights": {
+    "commands": [],
+    "hosts": [
+     "purrr.chat"
+    ],
+    "pages": [],
+    "files": [
+     "~/.local/state/kittylauncher/agents-feed.json"
+    ],
+    "android": [],
+    "actions": [
+     "refresh"
+    ]
+   },
+   "preview": {
+    "path": "widgets/agent-world/preview.png",
+    "bytes": 57283,
+    "sha256": "5d12da629162fbd231bf131ccc10ec19397f379b68ebacfb1a4b75e5507ce1a9"
+   },
+   "category": "linux"
+  },
+  {
    "id": "arch-news",
    "name": "arch news",
    "description": "News from archlinux.org, worth a look before pacman -Syu",
