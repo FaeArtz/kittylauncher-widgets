@@ -1,0 +1,326 @@
+widget "agent world" {
+  size: 4x2
+  padding: 0
+  fps: 6
+  meta { owl: 10; description: "Your agents as little cats in a pixel world: who waits, who works, who sleeps"; version: "1.1"; license: "MIT"; author: "anonymous" }
+
+  state last = ""
+  state look = "dream" persist
+  // written by whatever runs your agents (format: WIDGETS.md, "Feeding the agent room")
+  source raw = file("~/.local/state/kittylauncher/agents-feed.json") every 5s
+  // Off by default, then nothing leaves the phone. Switched on, the same JSON comes from a board in your own purrr
+  // account, so the machine with your agents does not have to be this phone. The widget only ever gets a read key.
+  state online = false persist // switch: news from a purrr board
+  state board = "" persist
+  state key = "" secret
+  source remote = http(online && board != "" ? "https://purrr.chat/api/boards/${enc(board)}" : null, { "Authorization": "Board ${key}" }) every 60s status timeout 15s
+  let refused = remote != null && !remote.ok && (remote.code == 401 || remote.code == 403 || remote.code == 404)
+  let ask = online && (board == "" || refused)
+  source now = clock every 1m
+  // only a file with an agent list replaces the last one, so a half copied or broken file keeps the world as it was
+  on raw { if !online && raw != null && raw != "" && parseJson(raw).agents.length != null && contains(raw, "\"agents\"") { last = raw } }
+  on remote { if online && remote != null && remote.ok && parseJson(remote.out).agents.length != null && contains(remote.out, "\"agents\"") { last = remote.out } }
+
+  let data = last == "" ? null : parseJson(last)
+  let broken = data == null && raw != null && trim(raw) != ""
+  let hour = num(fmtTime(now, "H")) + num(fmtTime(now, "m")) / 60
+  let phase = hour < 6 || hour >= 20.5 ? "night" : hour < 8.5 ? "dawn" : hour < 17.5 ? "day" : "dusk"
+
+  // who is here. A missing or unknown state is "done", entries that say nothing at all are skipped. Half an hour
+  // without a sign of life and a cat sleeps, after twelve hours it has left.
+  let listed = map(filter(data == null ? [] : take(data.agents, 100), a => a.name != null || a.state != null || a.since != null), a => { name: trim(replace(sub(str(a.name ?? ""), 0, 60), "\n", " ")), state: a.state == "work" || a.state == "wait" ? a.state : "done", since: num(a.since) ?? 0, at: num(a.at) ?? num(data.at) ?? 0 })
+  let present = sortBy(filter(listed, a => now - a.at < 43200), a => a.since)
+  let everyone = map(present, a => { name: a.name == "" ? "agent" : a.name, state: now - a.at > 1800 ? "done" : a.state })
+  let waiting = filter(everyone, a => a.state == "wait")
+  let working = filter(everyone, a => a.state == "work")
+  let asleep = filter(everyone, a => a.state == "done")
+  let silent = len(present) > 0 && !any(present, a => now - a.at <= 1800)
+  let heard = silent ? reduce(present, (best, a) => max(best, a.at), 0) : 0
+
+  // up to four numbers of your own, shown in the corner
+  let numbers = join(map(take(filter(data == null || data.stats.length == null ? [] : take(data.stats, 4), x => x.name != null || x.value != null), 4), x => "${sub(str(x.name ?? ""), 0, 14)} ${sub(str(x.value ?? "?"), 0, 8)}${x.max != null ? "/${sub(str(x.max), 0, 8)}" : ""}"), " · ")
+
+  // the two looks: "dream" wears the launcher's purple, "meadow" is a plain day outside
+  let skies = look == "dream" ? { night: [#0d0820, #1b1038, #2c1a52], dawn: [#3a2464, #7a3f86, #e27db0], day: [#5b4499, #8a68c4, #d59ad8], dusk: [#22124a, #6b2f7a, #d85a9a] } : { night: [#07102a, #0f1d44, #1d2f60], dawn: [#5a6fb8, #b28ac0, #ffc9a0], day: [#4a9be8, #78bdf2, #bfe4fa], dusk: [#2e2a68, #8a4a80, #f08a60] }
+  let lands = look == "dream" ? { night: [#241546, #2b1a4e, #22133f, #3a2466], dawn: [#56307a, #5d3a82, #4a2d6c, #7a50a0], day: [#6b48a8, #76539f, #634388, #9a74c4], dusk: [#3d1f62, #4b2a6a, #3b2056, #6a3c8c] } : { night: [#12343a, #183c34, #122f29, #265444], dawn: [#3f7a68, #4f8a55, #427548, #6aa668], day: [#4aa878, #66b85a, #55a04c, #8ed070], dusk: [#2f5c58, #43704a, #365c3e, #5c8a5a] }
+  let sky = get(skies, phase)
+  let land = get(lands, phase)
+  let dark = phase == "night" || phase == "dusk"
+
+  // a cat is 16 x 14 squares: [x, y, w, h, colour]; 0 outline, 1 fur, 2 shade, 3 pink, 4 eyes, 5 muzzle
+  let sitting = [[2,0,3,2,0],[11,0,3,2,0],[1,1,5,3,0],[10,1,5,3,0],[0,3,16,7,0],[1,9,14,1,0],[3,10,10,4,0],[2,1,2,2,1],[12,1,2,2,1],[2,3,4,1,1],[10,3,4,1,1],[3,2,1,1,3],[12,2,1,1,3],[1,4,14,5,1],[2,9,12,1,2],[4,10,8,4,1],[10,10,2,4,2],[4,5,2,2,4],[10,5,2,2,4],[4,5,1,1,5],[10,5,1,1,5],[6,7,4,2,5],[7,7,2,1,3],[2,7,2,1,3],[12,7,2,1,3]]
+  let curled = [[1,4,3,2,0],[7,4,3,2,0],[0,5,11,9,0],[9,7,6,7,0],[15,9,1,5,0],[2,5,2,1,1],[8,5,2,1,1],[2,5,1,1,3],[9,5,1,1,3],[1,6,9,7,1],[10,8,5,5,1],[12,8,2,5,2],[2,9,2,1,4],[7,9,2,1,4],[4,10,3,2,5],[5,10,1,1,3],[9,12,7,2,2],[9,12,1,2,0]]
+  let furs = [#c4a2ff, #f6effd, #ffc4e6, #8a6ac8, #a8e6f2, #ffd9a0]
+  let shades = [#9a76d8, #cfc0e4, #e79ac8, #644a9c, #7ab8d0, #e0a870]
+
+  // Two layers: the still one is painted when the news change, the living one moves. Painting everything on every
+  // frame would keep a phone busy enough to make the whole launcher stutter.
+  component Scene(alive) {
+  Canvas {
+    fill: true
+    onTap: { look = look == "dream" ? "meadow" : "dream" }
+
+    let tall = height > width * 0.9
+    let px = width / (tall ? 124 : 180)
+    let W = width / px
+    let H = height / px
+    let t = alive ? time : 0
+    clip(0, 0, width, height) {
+
+    // ---- sky, sun or moon, clouds --------------------------------------------------------------------------------
+    let horizon = tall ? max(H < 200 ? 46 : 60, H * 0.27) : H * 0.55
+    if !alive { for i in range(3) { rect(0, horizon * px * i / 3, width, horizon * px / 3 + px, fill: sky[i]) } }
+    if dark {
+      // most stars stand still, a few twinkle
+      for i in (alive ? range(8) : range(8, 34)) {
+        let tw = sin(t * 1.7 + i * 2.3)
+        rect(floor(hash(i * 7 + 1) * W) * px, floor(hash(i * 13 + 5) * (horizon - 8)) * px, px * (tw > 0.7 ? 1 : 0.6), px * (tw > 0.7 ? 1 : 0.6), fill: alpha(#ffffff, 0.45 + 0.4 * tw))
+      }
+    }
+    // the light crosses the sky from 6 to 20:30, the moon the rest of the night
+    let sunny = hour >= 6 && hour < 20.5
+    let way = sunny ? (hour - 6) / 14.5 : ((hour + 3.5) % 24) / 9.5
+    let lx = (W * (0.08 + 0.84 * way)) * px
+    let ly = (horizon - 6 - sin(way * 3.1416) * (horizon * (tall ? 0.28 : 0.42))) * px
+    if !alive {
+    circle(lx, ly, 8 * px, fill: alpha(sunny ? #fff0a0 : #d8d0ff, 0.18))
+    circle(lx, ly, 5 * px, fill: sunny ? (phase == "day" ? #fff2a8 : #ffc07a) : #ece6ff)
+    if !sunny { circle(lx + 2.4 * px, ly - 1.6 * px, 4.2 * px, fill: sky[1]) }
+    }
+    if alive { for i in range(3) {
+      let cx = ((t * (1.2 + i * 0.4) + i * 67) % (W + 40)) - 20
+      let cy = (tall ? horizon * 0.62 : horizon * 0.56) + i * 4
+      let cloud = alpha(#ffffff, dark ? 0.08 : 0.55)
+      rect(cx * px, cy * px, 18 * px, 3 * px, fill: cloud, radius: 2 * px)
+      rect((cx + 4) * px, (cy - 2) * px, 8 * px, 3 * px, fill: cloud, radius: 2 * px)
+    } }
+
+    // ---- hills, ground, the build machine's little house, rails -------------------------------------------------
+    if !alive {
+    circle(W * 0.18 * px, (horizon + 34) * px, 44 * px, fill: land[0])
+    circle(W * 0.82 * px, (horizon + 46) * px, 54 * px, fill: land[0])
+    rect(0, horizon * px, width, height - horizon * px, fill: land[1])
+    rect(0, horizon * px, width, px, fill: land[3])
+    for i in range(tall ? 70 : 36) {
+      let gx = hash(i * 31 + 3) * W
+      let gy = horizon + 7 + hash(i * 17 + 9) * (H - horizon - 8)
+      rect(gx * px, gy * px, px, 2 * px, fill: land[2])
+      rect((gx + 1.5) * px, (gy + 0.5) * px, px, 1.5 * px, fill: land[3])
+      if i % 7 == 0 { rect((gx + 3) * px, gy * px, 1.5 * px, 1.5 * px, fill: i % 14 == 0 ? #ff9ad8 : #ffe58a) }
+    }
+    }
+
+    // a little house, its chimney smokes while somebody works
+    let hx = W - 24
+    let hy = horizon - 13
+    if !alive {
+    rect(hx * px, (hy + 3) * px, 16 * px, 11 * px, fill: #4a3470)
+    path([[(hx - 2) * px, (hy + 4) * px], [(hx + 8) * px, (hy - 4) * px], [(hx + 18) * px, (hy + 4) * px]], fill: #ff7ad9, closed: true)
+    rect((hx + 3) * px, (hy + 7) * px, 4 * px, 4 * px, fill: len(working) > 0 ? #ffe58a : dark ? #6b5a90 : #a8e6f2)
+    rect((hx + 10) * px, (hy + 7) * px, 3 * px, 7 * px, fill: #2a1b46)
+    rect((hx + 12) * px, (hy - 3) * px, 3 * px, 5 * px, fill: #2a1b46)
+    }
+    if alive && len(working) > 0 {
+      for i in range(3) {
+        let k = (t * 0.35 + i / 3) % 1
+        circle((hx + 13.5 + sin(k * 5 + i) * 2) * px, (hy - 5 - k * (tall && H < 200 ? 8 : 16)) * px, (1.5 + k * 2.5) * px, fill: alpha(#ffffff, 0.6 * (1 - k)))
+      }
+    }
+
+    // a tree on the left
+    if !alive {
+    rect(9 * px, (horizon - 8) * px, 3 * px, 11 * px, fill: #3a2450)
+    circle((10.5) * px, (horizon - 12) * px, 7 * px, fill: land[3])
+    circle((6) * px, (horizon - 8) * px, 5 * px, fill: land[3])
+    circle((15) * px, (horizon - 8) * px, 5 * px, fill: land[3])
+    circle((9) * px, (horizon - 13) * px, 2.5 * px, fill: alpha(#ffffff, 0.14))
+    }
+
+    // ---- where everybody sits ------------------------------------------------------------------------------------
+    // tile: up to two rows of six, the front row is for who waits. Full page: one meadow per state, four a row.
+    let flat = take(flatten([waiting, working, asleep]), 12)
+    let n = len(flat)
+    let per = tall ? 3 : (n <= 6 ? max(1, n) : ceil(n / 2))
+    let lines = tall ? 0 : ceil(n / per)
+    let pageTop = horizon + 6
+    let pageBottom = H - 14
+    // one meadow per state while there is room for its sign, else everybody on one, names coloured by state
+    let parts = filter([{ title: "waiting for you", list: waiting, colour: #ff9ad8 }, { title: "at work", list: working, colour: #a8e6f2 }, { title: "asleep", list: asleep, colour: #cdb8f0 }], z => len(z.list) > 0)
+    let partLines = map(parts, z => ceil(len(z.list) / 3))
+    let roomy = len(everyone) <= 12 && (pageBottom - pageTop - len(parts) * 8) / max(1, sum(partLines)) >= 25
+    let zones = !tall ? [] : roomy ? parts : (n > 0 ? [{ title: "", list: flat, colour: #ffffff }] : [])
+    // a crowd on a low tile sits four a row, or the cats would hide the names behind them
+    let across = tall && !roomy && n > 6 && (pageBottom - pageTop) / ceil(n / 3) < 24 ? 4 : 3
+    let zoneLines = map(zones, z => ceil(len(z.list) / across))
+    let sign = roomy ? 8 : 0
+    let step = tall ? min(34, (pageBottom - pageTop - len(zones) * sign) / max(1, sum(zoneLines))) : 0
+    // every seat: [x of the middle, y of the ground, cat]
+    let seats = tall ? flatten(map(range(len(zones)), z => map(range(len(zones[z].list)), i => {
+      cat: zones[z].list[i],
+      x: W / 2 + (i % across - (min(across, len(zones[z].list) - floor(i / across) * across) - 1) / 2) * (W - 4) / across,
+      y: pageTop + (z + 1) * sign + (sum(take(zoneLines, z)) + floor(i / across) + 1) * step - 8 }))) : map(range(n), i => {
+      cat: flat[i],
+      x: W / 2 + (i % per - (min(per, n - floor(i / per) * per) - 1) / 2) * min(46, W / per),
+      y: lines == 1 ? H - 11 : (i < per ? H - 7 : H - 31) })
+    let grown = tall ? clamp((step - 9.5) / 14, 0.6, 1) : 1
+    if !alive && tall && roomy {
+      for z, i in zones {
+        let y = pageTop + i * sign + sum(take(zoneLines, i)) * step
+        let wide = len(z.title) * 3.4 + 6
+        rect((W / 2 - wide / 2) * px, y * px, wide * px, 7 * px, fill: alpha(#120a24, 0.6), radius: 2 * px)
+        text(z.title, W / 2 * px, (y + 3.5) * px, size: 4.8 * px, align: center, color: z.colour)
+      }
+    }
+
+    // a campfire keeps the sleepers warm when there is room for it
+    if alive && len(asleep) > 0 && !tall && n <= 4 {
+      // in the gap left of the first sleeper
+      let fx = max(9, (get(find(seats, s => s.cat.state != "wait" && s.cat.state != "work"), "x", 32)) - 22)
+      let fy = H - 12
+      circle(fx * px, fy * px, (9 + sin(t * 9)) * px, fill: alpha(#ffb050, dark ? 0.22 : 0.10))
+      rect((fx - 5) * px, fy * px, 10 * px, 2 * px, fill: #5a3420)
+      path([[(fx - 3) * px, fy * px], [(fx + sin(t * 7)) * px, (fy - 8 - sin(t * 11)) * px], [(fx + 3) * px, fy * px]], fill: #ff8a3c, closed: true)
+      path([[(fx - 1.6) * px, fy * px], [(fx - sin(t * 9) * 0.6) * px, (fy - 4) * px], [(fx + 1.6) * px, fy * px]], fill: #ffe066, closed: true)
+    }
+    let small = !tall && lines > 1
+    // back row first, so the front one stands in front of it
+    for s in sortBy(seats, s => s.y) {
+      let a = s.cat
+      let who = floor(hash(a.name) * 997)
+      let work = a.state == "work"
+      let wait = a.state == "wait"
+      let bob = wait ? floor((sin(t * 7 + who % 7) + 1)) : 0
+      let nameY = s.y + (small ? 3.4 : 4.6)
+      let ox = s.x - 8
+      let oy = s.y - 14
+      let fur = furs[who % 6]
+      let cols = [#1a0f30, fur, shades[who % 6], #ff8fd0, #1a0f30, #ffffff]
+      scale(grown, grown, s.x * px, s.y * px) {
+        if !alive {
+          rect((ox + 1) * px, (s.y - 1) * px, 15 * px, 2 * px, fill: alpha(#000000, 0.28), radius: px)
+          if !work && !wait { rect((ox - 1) * px, (s.y - 3) * px, 19 * px, 3 * px, fill: #ff7ad9, radius: 1.5 * px) }
+          if work { rect((ox + 13) * px, (oy + 10) * px, 4 * px, 2 * px, fill: cols[0]) }
+          for r in (work || wait ? sitting : curled) { rect((ox + r[0]) * px, (oy + (work || wait ? 0 : 0 - 2) + r[1]) * px, r[2] * px, r[3] * px, fill: cols[r[4]]) }
+        }
+        if work && !alive {
+          rect((ox + 3) * px, (oy + 9) * px, 10 * px, 5 * px, fill: #8d86a8, radius: px)
+          rect((ox + 4) * px, (oy + 10) * px, 8 * px, 3 * px, fill: #b9b2d0)
+          rect((ox + 7) * px, (oy + 11) * px, 2 * px, px, fill: #7fd6e8)
+        }
+        if work && alive {
+          // the tail wags, the paws type, a key flies up
+          rect((ox + 16) * px, (oy + 7 + floor(sin(t * 3 + who % 9) + 1)) * px, 2 * px, 5 * px, fill: fur)
+          let tap = floor(sin(t * 12 + who % 11) + 1)
+          rect((ox + 1) * px, (oy + 12 - tap % 2) * px, 3 * px, 2 * px, fill: cols[5])
+          rect((ox + 12) * px, (oy + 11 + tap % 2) * px, 3 * px, 2 * px, fill: cols[5])
+          let k = (t * 0.7 + who % 10 / 10) % 1
+          rect((ox - 2 + who % 3) * px, (oy + 8 - k * 9) * px, 2 * px, px, fill: alpha(#a8e6f2, 1 - k))
+        }
+        if wait && alive {
+          let wave = floor(sin(t * 8) + 1)
+          rect((ox + 14) * px, (oy + 3 - wave) * px, 5 * px, 6 * px, fill: cols[0], radius: px)
+          rect((ox + 15) * px, (oy + 4 - wave) * px, 3 * px, 5 * px, fill: fur, radius: px)
+          rect((ox + 16) * px, (oy + 5 - wave) * px, px, px, fill: #ff8fd0)
+          rect((ox - 5) * px, (oy - 1 - bob) * px, 7 * px, 9 * px, fill: #ffffff, radius: 2 * px)
+          rect((ox - 2.4) * px, (oy + 0.4 - bob) * px, 1.8 * px, 4 * px, fill: #ff4fa8)
+          rect((ox - 2.4) * px, (oy + 5.2 - bob) * px, 1.8 * px, 1.6 * px, fill: #ff4fa8)
+        }
+        if !work && !wait && alive {
+          let k = (t * 0.25 + who % 10 / 10) % 1
+          text("z", (ox + 13 + k * 3) * px, (oy + 6 - k * 9) * px, size: (4 + k * 3) * px, color: alpha(#ffffff, 0.9 - k * 0.8), bold: true)
+        }
+      }
+      if !alive {
+      let spacing = tall ? (W - 4) / across : min(46, W / per)
+      let fontSize = tall ? 4.4 : small ? 4.6 : 5.4
+      let longest = max(4, floor((spacing - 1) / (fontSize * 0.62)))
+      let name = len(a.name) > longest ? "${sub(a.name, 0, longest - 1)}…" : a.name
+      let tag = len(name) * fontSize * 0.62 + 2
+      rect((s.x - tag / 2) * px, (nameY - fontSize * 0.6) * px, tag * px, fontSize * 1.2 * px, fill: alpha(#120a24, 0.62), radius: 1.5 * px)
+      text(name, s.x * px, nameY * px, size: fontSize * px, align: center, color: wait ? #ff9ad8 : work ? #f6effd : #b4a2d8)
+      }
+    }
+
+    if alive && dark {
+      for i in range(7) {
+        let fx = (hash(i * 5 + 2) * W + sin(t * 0.5 + i) * 6)
+        let fy = horizon - 4 + hash(i * 11 + 4) * 20 + cos(t * 0.7 + i * 2) * 3
+        rect(fx * px, fy * px, px, px, fill: alpha(#fff3a0, 0.35 + 0.5 * abs(sin(t * 1.4 + i))))
+      }
+    }
+    if !alive {
+    if len(everyone) == 0 && !ask {
+      // nobody to draw: say why, and what to do about it
+      let lines = broken ? ["can't read the feed file", "it has to be JSON with an agent list", "check what writes agents-feed.json"]
+        : data == null && online ? [remote == null || remote.ok ? "asking purrr…" : "purrr is out of reach", "news come once a minute"]
+        : data == null ? ["no agents yet", "let your collector write", "~/.local/state/kittylauncher/", "agents-feed.json"]
+        : len(listed) > 0 ? ["everybody has left", "no news for 12 hours", "is your collector running?"]
+        : ["all quiet", "nobody is here right now", "start an agent and it shows up"]
+      let top = tall ? horizon + 22 : H - 9 - len(lines) * 7
+      rect((W / 2 - 58) * px, (top - 6) * px, 116 * px, (len(lines) * 7 + 6) * px, fill: alpha(#120a24, 0.72), radius: 3 * px)
+      for line, i in lines { text(line, width / 2, (top + i * 7) * px, size: (i == 0 ? 5.8 : 4.4) * px, align: center, color: i == 0 ? #ffffff : #cdb8f0, bold: i == 0) }
+    }
+
+    // ---- numbers ------------------------------------------------------------------------------------------------
+    let hud = alpha(#120a24, 0.66)
+    let big = tall ? 6.4 : 6.6
+    let counts = [{ dot: #ff9ad8, n: len(waiting), word: "waiting" }, { dot: #a8e6f2, n: len(working), word: "working" }, { dot: #8a6ac8, n: len(asleep), word: "asleep" }]
+    if data != null {
+      // who is here, top left
+      let cw = tall ? 39 : 19
+      rect(2 * px, 2 * px, (cw * 3 + 2) * px, (tall ? 18 : 10) * px, fill: hud, radius: 3 * px)
+      for c, i in counts {
+        let cx = 3 + i * cw
+        circle((cx + 4) * px, 7 * px, 2.2 * px, fill: c.dot)
+        text("${c.n}", (cx + 8.5) * px, 7.2 * px, size: big * px, color: #ffffff, bold: true)
+        if tall { text(c.word, (cx + cw / 2) * px, 15 * px, size: 4.2 * px, align: center, color: #b4a2d8) }
+      }
+      // your numbers, top right (tile) or under the counts (page)
+      if numbers != "" {
+        let size = tall ? 4.2 : 4.9
+        let room = floor(((tall ? W - 4 : W - 66) - 6) / (size * 0.62))
+        let line = len(numbers) > room ? "${sub(numbers, 0, room - 1)}…" : numbers
+        let wide = len(line) * size * 0.62 + 6
+        if tall {
+          rect(2 * px, 22 * px, wide * px, 8 * px, fill: hud, radius: 3 * px)
+          text(line, 4.5 * px, 26 * px, size: size * px, color: #f6effd)
+        } else {
+          rect((W - wide - 2) * px, 2 * px, wide * px, 10 * px, fill: hud, radius: 3 * px)
+          text(line, (W - 5) * px, 7 * px, size: size * px, align: end, color: #f6effd)
+        }
+      }
+      if len(everyone) > n {
+        text("+${len(everyone) - n} more", (W - 5) * px, (tall ? H - 6 : 17) * px, size: 4.4 * px, align: end, color: #ffffff)
+      }
+    }
+    if silent {
+      let msg = "no news since ${fmtTime(heard, "HH:mm")}"
+      let wide = len(msg) * 5.4 * 0.62 + 8
+      let y = tall ? horizon - 22 : 28
+      rect((W / 2 - wide / 2) * px, (y - 5) * px, wide * px, 10 * px, fill: alpha(#120a24, 0.8), radius: 3 * px)
+      text(msg, W / 2 * px, y * px, size: 5.4 * px, align: center, color: #ffd060)
+    }
+    }
+    }
+  }
+  }
+
+  Box {
+    fill: true
+    Scene(false)
+    Scene(true)
+    if ask {
+      Column {
+        fill: true
+        padding: 10
+        gap: 4
+        Spacer { weight: 1 }
+        Text { text: refused ? "purrr refused that key, enter it again" : "purrr board: id, space, read key"; style: small }
+        Input { placeholder: "board id and read key"; clear: true; onSubmit: {
+          let parts = split(trim(value), " ")
+          if len(parts) == 2 { board = parts[0]; key = parts[1]; refresh() }
+        } }
+      }
+    }
+  }
+}
